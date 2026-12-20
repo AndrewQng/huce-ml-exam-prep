@@ -1,5 +1,5 @@
 import { CHAPTERS, getChapterById } from '../data/chapters.js';
-import { CHAPTER_DIAGRAMS } from '../data/diagrams.js';
+import { CHAPTER_DIAGRAMS } from '../data/diagrams.js?v=20261220b';
 import { loadProgress, toggleChapterRead } from '../utils/storage.js';
 import { escapeHtml } from '../utils/math.js';
 
