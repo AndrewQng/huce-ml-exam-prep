@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn thi Học máy — HUCE 608807</title>
+  <meta name="description" content="Tài liệu ôn tập 8 chương, bảng công thức tra nhanh, luyện tập theo chương và đề thi thử chuẩn HUCE LMS cho học phần Học máy (608807)." />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="menu-toggle" class="icon-btn" type="button" aria-label="Mở menu điều hướng" aria-expanded="false">
+        <span class="hamburger-lines" aria-hidden="true"></span>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-code">HUCE · 608807</span>
+        <span class="brand-title">Ôn thi Học máy</span>
+      </div>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-header">
+        <div class="brand-meta">ĐH XÂY DỰNG HÀ NỘI · 608807</div>
+        <h1 class="site-title">Ôn thi Học máy</h1>
+        <p class="site-subtitle">8 Chương chuẩn I2ML · HUCE LMS</p>
+      </div>
+
+      <nav class="primary-nav" aria-label="Khu vực học tập">
+        <div class="nav-group-label">Khu vực chính</div>
+        <button class="nav-link" data-route="overview" type="button">
+          <span class="nav-index">00</span>
+          <span>Tổng quan &amp; Tiến độ</span>
+        </button>
+        <button class="nav-link" data-route="notes" type="button">
+          <span class="nav-index">01</span>
+          <span>Tài liệu 8 chương</span>
+        </button>
+        <button class="nav-link" data-route="formulas" type="button">
+          <span class="nav-index">02</span>
+          <span>Bảng công thức</span>
+        </button>
+        <button class="nav-link" data-route="drill" type="button">
+          <span class="nav-index">03</span>
+          <span>Luyện theo chương</span>
+        </button>
+        <button class="nav-link" data-route="exam" type="button">
+          <span class="nav-index">04</span>
+          <span>Thi thử HUCE LMS</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-chapters">
+        <div class="nav-group-label">Mục lục 8 chương</div>
+        <ol id="sidebar-chapter-list" class="chapter-quick-list"></ol>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-stat" id="sidebar-stat-summary">Chưa có lượt làm bài</div>
+        <button id="btn-reset-progress" class="link-btn-muted" type="button">Đặt lại dữ liệu lưu cục bộ</button>
+      </div>
+    </aside>
+
+    <!-- Main Editorial Content -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div id="view-root" class="view-container">
+        <p class="loading-state">Đang tải tài liệu ôn thi...</p>
+      </div>
+    </main>
+  </div>
+
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

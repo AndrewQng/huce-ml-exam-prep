@@ -1,0 +1,139 @@
+import { CHAPTERS } from '../data/chapters.js';
+import { getAllDrillQuestions } from '../data/drill-bank.js';
+import { MOCK_EXAMS } from '../data/mock-exams.js';
+import { loadProgress } from '../utils/storage.js';
+import { escapeHtml, formatDuration } from '../utils/math.js';
+
+export function renderOverview(root, navigate) {
+  const progress = loadProgress();
+  const drillQuestions = getAllDrillQuestions();
+  const drillEntries = Object.values(progress.drillHistory);
+  const drillCorrect = drillEntries.filter((x) => x.isCorrect).length;
+  const bestExam = progress.examHistory.reduce((max, e) => Math.max(max, e.score), 0);
+  const hasExams = progress.examHistory.length > 0;
+
+  const chapterCardsHtml = CHAPTERS.map((ch) => {
+    const isRead = progress.readChapters.includes(ch.id);
+    const chQuestions = drillQuestions.filter((q) => q.chapter === ch.id);
+    const chCorrect = chQuestions.filter((q) => progress.drillHistory[q.id]?.isCorrect).length;
+
+    return `
+      <article class="chapter-card">
+        <div>
+          <div class="chapter-card-top">
+            <span class="tag tag-accent">${ch.code}</span>
+            <span class="tag ${isRead ? 'tag-ok' : ''}">${isRead ? 'Đã ôn xong' : 'Chưa đánh dấu'}</span>
+          </div>
+          <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
+          <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
+        </div>
+        <div>
+          <div class="stat-sub" style="margin-bottom: 10px;">
+            Luyện tập đúng: <strong>${chCorrect}/${chQuestions.length}</strong> câu · ${ch.formulaRows.length} công thức
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-nav="notes/${ch.id}" type="button">Đọc tài liệu</button>
+            <button class="btn btn-sm" data-nav="drill/${ch.id}" type="button">Luyện chương này</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  const historyHtml = hasExams
+    ? `
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Đề thi</th>
+              <th>Loại</th>
+              <th>Điểm</th>
+              <th>Thời gian làm</th>
+              <th>Thời điểm nộp</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${progress.examHistory
+              .slice(0, 8)
+              .map(
+                (h) => `
+              <tr>
+                <td><strong>${escapeHtml(h.examTitle)}</strong></td>
+                <td><span class="tag">${escapeHtml(h.examCode)}</span></td>
+                <td><strong>${h.score.toFixed(2)} / ${h.total.toFixed(2)}</strong> (${Math.round((h.score / h.total) * 100)}%)</td>
+                <td>${formatDuration(h.durationSec)}</td>
+                <td>${new Date(h.timestamp).toLocaleString('vi-VN')}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `
+    : '<p class="stat-sub">Chưa có lượt thi thử nào được ghi nhận. Hãy bắt đầu với <strong>Đề gốc HUCE LMS</strong> để làm quen đúng cấu trúc đề thật.</p>';
+
+  root.innerHTML = `
+    <header class="page-header">
+      <div class="page-kicker">HỌC PHẦN 608807 · ĐH XÂY DỰNG HÀ NỘI</div>
+      <h2 class="page-title">Hệ thống Ôn tập &amp; Thi thử Học máy</h2>
+      <p class="page-lead">
+        Tài liệu 8 chương biên soạn sát hệ thống ký hiệu slide I2ML và định dạng kiểm tra điền số tính tay trên HUCE LMS.
+        Mọi tiến độ học và lịch sử điểm thi được lưu trực tiếp trên trình duyệt (không cần máy chủ).
+      </p>
+    </header>
+
+    <section class="stats-grid" aria-label="Thống kê tiến độ">
+      <div class="stat-box">
+        <div class="stat-label">Tài liệu đã ôn</div>
+        <div class="stat-value">${progress.readChapters.length} / ${CHAPTERS.length}</div>
+        <div class="stat-sub">Chương học (Ch.1 – Ch.8)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Luyện tập đúng</div>
+        <div class="stat-value">${drillCorrect} / ${drillQuestions.length}</div>
+        <div class="stat-sub">Điền số &amp; Trắc nghiệm</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Lượt thi thử</div>
+        <div class="stat-value">${progress.examHistory.length}</div>
+        <div class="stat-sub">${MOCK_EXAMS.length} đề cố định + sinh vô hạn</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Điểm cao nhất</div>
+        <div class="stat-value">${hasExams ? bestExam.toFixed(1) + ' / 10' : '—'}</div>
+        <div class="stat-sub">Thang điểm 10 HUCE LMS</div>
+      </div>
+    </section>
+
+    <section class="panel panel-surface">
+      <div class="panel-header">
+        <h3 class="panel-title">Bắt đầu nhanh</h3>
+        <span class="tag tag-accent">4 chế độ ôn thi</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-nav="exam" type="button">Vào phòng thi thử HUCE LMS</button>
+        <button class="btn" data-nav="formulas" type="button">Mở Bảng công thức (In A4)</button>
+        <button class="btn" data-nav="notes/1" type="button">Đọc tài liệu từ Chương 1</button>
+        <button class="btn" data-nav="drill" type="button">Luyện tập theo chương</button>
+      </div>
+    </section>
+
+    <h3 class="section-heading">Bản đồ 8 Chương học (Hệ thống đánh số slide &amp; đề thi HUCE)</h3>
+    <div class="chapter-grid">
+      ${chapterCardsHtml}
+    </div>
+
+    <h3 class="section-heading">Lịch sử thi thử gần đây</h3>
+    <div class="panel">
+      ${historyHtml}
+    </div>
+  `;
+
+  root.querySelectorAll('[data-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigate(btn.getAttribute('data-nav'));
+    });
+  });
+}
