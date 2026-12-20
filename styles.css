@@ -848,6 +848,50 @@ code {
   margin-top: 8px;
 }
 
+/* ==========================================================================
+   Flat Academic SVG Diagrams
+   ========================================================================== */
+
+.diagram-figure {
+  margin: 0 0 22px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  background-color: var(--bg-page);
+  break-inside: avoid;
+}
+
+.diagram-head {
+  padding: 9px 14px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.diagram-canvas {
+  padding: 12px;
+  background-color: var(--bg-page);
+  overflow-x: auto;
+}
+
+.diagram-canvas svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  font-family: var(--font-sans);
+}
+
+.diagram-caption {
+  padding: 9px 14px;
+  border-top: 1px solid var(--border-light);
+  background-color: var(--bg-surface);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
 .chapter-pager {
   display: flex;
   justify-content: space-between;

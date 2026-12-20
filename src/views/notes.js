@@ -1,4 +1,5 @@
 import { CHAPTERS, getChapterById } from '../data/chapters.js';
+import { CHAPTER_DIAGRAMS } from '../data/diagrams.js';
 import { loadProgress, toggleChapterRead } from '../utils/storage.js';
 import { escapeHtml } from '../utils/math.js';
 
@@ -60,6 +61,25 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
     `
     : '';
 
+  const diagramEntry = CHAPTER_DIAGRAMS[chapter.id];
+  const diagramItems = diagramEntry
+    ? diagramEntry.extra
+      ? [diagramEntry, diagramEntry.extra]
+      : [diagramEntry]
+    : [];
+
+  const diagramsHtml = diagramItems
+    .map(
+      (d) => `
+      <figure class="diagram-figure">
+        <div class="diagram-head">${escapeHtml(d.title)}</div>
+        <div class="diagram-canvas">${d.svg}</div>
+        <figcaption class="diagram-caption">${escapeHtml(d.caption)}</figcaption>
+      </figure>
+    `
+    )
+    .join('');
+
   const prevChapter = chapter.id > 1 ? getChapterById(chapter.id - 1) : null;
   const nextChapter = chapter.id < CHAPTERS.length ? getChapterById(chapter.id + 1) : null;
 
@@ -89,6 +109,7 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
     </div>
 
     <article class="panel">
+      ${diagramsHtml}
       ${sectionsHtml}
 
       <div class="example-box">
