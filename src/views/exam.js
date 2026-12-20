@@ -7,6 +7,11 @@ import { escapeHtml, formatDuration, renderMath } from '../utils/math.js';
 const session = {
   mode: 'lobby', // 'lobby' | 'running' | 'review'
   selectedMinutes: 45,
+  genConfig: {
+    count: 15,
+    difficulty: 'mixed',
+    mix: 'numerical'
+  },
   exam: null,
   answers: {},
   flags: {},
@@ -88,8 +93,9 @@ function submitExam(root, navigate, onProgressChange) {
     };
   });
 
-  const totalScore = perQuestion.reduce((sum, item) => sum + item.grade.score, 0);
-  const totalMax = exam.questions.length;
+  const correctCount = perQuestion.reduce((sum, item) => sum + item.grade.score, 0);
+  const totalCount = exam.questions.length;
+  const grade10 = Math.round(((correctCount / totalCount) * 10) * 100) / 100;
 
   const chapterMap = {};
   perQuestion.forEach(({ question, grade }) => {
@@ -106,8 +112,9 @@ function submitExam(root, navigate, onProgressChange) {
   session.elapsedSec = durationSec;
   session.reviewResults = {
     perQuestion,
-    totalScore,
-    totalMax,
+    correctCount,
+    totalCount,
+    grade10,
     durationSec,
     chapterBreakdown
   };
@@ -116,8 +123,10 @@ function submitExam(root, navigate, onProgressChange) {
     examId: exam.id,
     examCode: exam.code,
     examTitle: exam.title,
-    score: totalScore,
-    total: totalMax,
+    score: grade10,
+    total: 10,
+    correctCount,
+    questionCount: totalCount,
     durationSec,
     timestamp: Date.now()
   });
@@ -128,6 +137,12 @@ function submitExam(root, navigate, onProgressChange) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function levelBadgeClass(levelKey) {
+  if (levelKey === 'hard') return 'tag-err';
+  if (levelKey === 'medium') return 'tag-warn';
+  return 'tag-ok';
+}
+
 function renderLobby(root, navigate, onProgressChange) {
   const progress = loadProgress();
   const origExam = MOCK_EXAMS[0];
@@ -135,7 +150,7 @@ function renderLobby(root, navigate, onProgressChange) {
 
   const timeOptions = [
     { val: 30, label: '30 phút' },
-    { val: 45, label: '45 phút (Mặc định)' },
+    { val: 45, label: '45 phút' },
     { val: 60, label: '60 phút' },
     { val: 0, label: 'Không giới hạn' }
   ]
@@ -160,7 +175,8 @@ function renderLobby(root, navigate, onProgressChange) {
             <tr>
               <th>Đề thi</th>
               <th>Mã</th>
-              <th>Điểm số</th>
+              <th>Điểm (thang 10)</th>
+              <th>Số câu đúng</th>
               <th>Thời gian làm</th>
               <th>Ngày giờ nộp</th>
             </tr>
@@ -168,17 +184,21 @@ function renderLobby(root, navigate, onProgressChange) {
           <tbody>
             ${progress.examHistory
               .slice(0, 12)
-              .map(
-                (h) => `
+              .map((h) => {
+                const qTotal = h.questionCount || h.total || 10;
+                const qRight = h.correctCount !== undefined ? h.correctCount : h.score;
+                const score10 = h.total === 10 ? h.score : (h.score / qTotal) * 10;
+                return `
               <tr>
                 <td><strong>${escapeHtml(h.examTitle)}</strong></td>
                 <td><span class="tag">${escapeHtml(h.examCode)}</span></td>
-                <td><strong>${h.score.toFixed(2)} / ${h.total.toFixed(2)}</strong> (${Math.round((h.score / h.total) * 100)}%)</td>
+                <td><strong>${score10.toFixed(2)} / 10.00</strong></td>
+                <td>${qRight} / ${qTotal} (${Math.round((qRight / qTotal) * 100)}%)</td>
                 <td>${formatDuration(h.durationSec)}</td>
                 <td>${new Date(h.timestamp).toLocaleString('vi-VN')}</td>
               </tr>
-            `
-              )
+            `;
+              })
               .join('')}
           </tbody>
         </table>
@@ -188,13 +208,17 @@ function renderLobby(root, navigate, onProgressChange) {
 
   root.innerHTML = `
     <header class="page-header">
-      <div class="page-kicker">MÔ PHỎNG PHÒNG THI · HUCE LMS (10 CÂU / 10 ĐIỂM)</div>
+      <div class="page-kicker">PHÒNG THI THỬ · HUCE LMS (THANG ĐIỂM 10)</div>
       <h2 class="page-title">Phòng thi thử chuẩn HUCE LMS</h2>
       <p class="page-lead">
-        Ẩn toàn bộ gợi ý và lời giải trong lúc làm bài; có bảng điều hướng 10 câu, cắm cờ (Flag) và đồng hồ đếm ngược.
-        Chấp nhận cả dấu chấm <code>.</code> và dấu phẩy <code>,</code> với dung sai làm tròn theo từng câu.
+        Toàn bộ câu hỏi bám sát 100% nội dung trong 8 chương slide. Trong lúc thi, hệ thống ẩn lời giải, đếm ngược thời gian, hỗ trợ cắm cờ xem lại và chấp nhận cả dấu chấm <code>.</code> lẫn dấu phẩy <code>,</code> thập phân.
       </p>
     </header>
+
+    <div class="callout callout-info">
+      <div class="callout-title">Lưu ý trước buổi thi thật (Thông báo lớp 68PM1 &amp; PM2)</div>
+      Nội dung thi nằm trọn trong slide bài giảng, nhưng số câu và độ khó sẽ thay đổi so với đề mẫu. Khi đi thi cần mang laptop cá nhân, tự chuẩn bị mạng và kiểm tra trước việc mở <strong>Safe Exam Browser (SEB)</strong> bằng đề mẫu trên LMS.
+    </div>
 
     <div class="toolbar-row">
       <div class="toolbar-group">
@@ -203,33 +227,66 @@ function renderLobby(root, navigate, onProgressChange) {
       </div>
     </div>
 
-    <h3 class="section-heading">1. Đề gốc HUCE LMS &amp; Bộ sinh đề đổi số vô hạn</h3>
+    <h3 class="section-heading">1. Đề gốc HUCE LMS và Bộ sinh đề tùy chỉnh</h3>
 
     <div class="exam-list-card">
       <div class="exam-list-info">
-        <div style="margin-bottom: 6px;"><span class="tag tag-accent">${origExam.code}</span> <span class="tag">10 câu điền số</span></div>
+        <div style="margin-bottom: 6px;">
+          <span class="tag tag-accent">${origExam.code}</span>
+          <span class="tag">${origExam.questions.length} câu điền số</span>
+          <span class="tag tag-ok">${origExam.level}</span>
+        </div>
         <div class="exam-list-title">${escapeHtml(origExam.title)}</div>
         <div class="exam-list-meta">${escapeHtml(origExam.description)}</div>
       </div>
       <button type="button" class="btn btn-primary" data-start-fixed="${origExam.id}">Bắt đầu làm đề gốc</button>
     </div>
 
-    <div class="exam-list-card" style="background-color: var(--bg-surface);">
-      <div class="exam-list-info">
-        <div style="margin-bottom: 6px;"><span class="tag tag-ok">ĐỀ SINH TỰ ĐỘNG</span> <span class="tag">10 câu điền số · Đủ 8 chương</span></div>
-        <div class="exam-list-title">Sinh đề thi thử mới (Đổi số liệu tự động vô hạn lượt)</div>
-        <div class="exam-list-meta">Mỗi lần bấm sẽ tạo một đề 10 câu mới hoàn toàn theo đúng ma trận Ch.1–Ch.8 (Dummy, GD, SSE/MSE, Laplace, QDA/LDA, Costs/F1, AUC, Gower, CCP/RF, MLP ReLU) kèm lời giải tính chính xác.</div>
+    <div class="panel panel-surface">
+      <div class="panel-header">
+        <div>
+          <span class="tag tag-accent" style="margin-right: 6px;">ĐỀ SINH TỰ ĐỘNG</span>
+          <span class="panel-title">Tạo đề mới đổi số liệu (tùy chọn số câu và độ khó)</span>
+        </div>
+      </div>
+      <p class="stat-sub" style="margin-bottom: 12px;">
+        Mỗi lần tạo sẽ sinh bộ số liệu hoàn toàn mới từ công thức trong 8 chương slide, chấm quy đổi về thang điểm 10 kèm lời giải chi tiết.
+      </p>
+      <div class="toolbar-group" style="margin-bottom: 14px;">
+        <label class="toolbar-label" for="gen-count">Số câu:</label>
+        <select id="gen-count" class="field-select">
+          <option value="10" ${session.genConfig.count === 10 ? 'selected' : ''}>10 câu</option>
+          <option value="15" ${session.genConfig.count === 15 ? 'selected' : ''}>15 câu (Khuyên dùng)</option>
+          <option value="20" ${session.genConfig.count === 20 ? 'selected' : ''}>20 câu (Tổng lực)</option>
+        </select>
+
+        <label class="toolbar-label" for="gen-diff">Mức độ:</label>
+        <select id="gen-diff" class="field-select">
+          <option value="basic" ${session.genConfig.difficulty === 'basic' ? 'selected' : ''}>Cơ bản (giống đề mẫu)</option>
+          <option value="mixed" ${session.genConfig.difficulty === 'mixed' ? 'selected' : ''}>Hỗn hợp (Cơ bản + Nâng cao)</option>
+          <option value="hard" ${session.genConfig.difficulty === 'hard' ? 'selected' : ''}>Nâng cao (nhiều bước tính)</option>
+        </select>
+
+        <label class="toolbar-label" for="gen-mix">Dạng câu:</label>
+        <select id="gen-mix" class="field-select">
+          <option value="numerical" ${session.genConfig.mix === 'numerical' ? 'selected' : ''}>100% Điền số tính tay</option>
+          <option value="mixed" ${session.genConfig.mix === 'mixed' ? 'selected' : ''}>70% Điền số + 30% Trắc nghiệm</option>
+        </select>
       </div>
       <button type="button" class="btn btn-primary" id="btn-start-generated">Tạo đề mới &amp; Thi ngay</button>
     </div>
 
-    <h3 class="section-heading">2. Bộ ${stdExams.length} Đề thi thử chuẩn hóa (Phủ đủ 8 chương)</h3>
+    <h3 class="section-heading">2. Bộ ${stdExams.length} đề thi thử phân tầng theo độ khó (10, 15 và 20 câu)</h3>
     ${stdExams
       .map(
         (ex) => `
       <div class="exam-list-card">
         <div class="exam-list-info">
-          <div style="margin-bottom: 6px;"><span class="tag">${ex.code}</span> <span class="tag">${ex.questions.length} câu</span></div>
+          <div style="margin-bottom: 6px;">
+            <span class="tag">${ex.code}</span>
+            <span class="tag">${ex.questions.length} câu</span>
+            <span class="tag ${levelBadgeClass(ex.levelKey)}">${escapeHtml(ex.level)}</span>
+          </div>
           <div class="exam-list-title">${escapeHtml(ex.title)}</div>
           <div class="exam-list-meta">${escapeHtml(ex.description)}</div>
         </div>
@@ -252,6 +309,16 @@ function renderLobby(root, navigate, onProgressChange) {
     });
   });
 
+  root.querySelector('#gen-count')?.addEventListener('change', (e) => {
+    session.genConfig.count = Number(e.target.value);
+  });
+  root.querySelector('#gen-diff')?.addEventListener('change', (e) => {
+    session.genConfig.difficulty = e.target.value;
+  });
+  root.querySelector('#gen-mix')?.addEventListener('change', (e) => {
+    session.genConfig.mix = e.target.value;
+  });
+
   root.querySelectorAll('[data-start-fixed]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-start-fixed');
@@ -261,7 +328,7 @@ function renderLobby(root, navigate, onProgressChange) {
   });
 
   root.querySelector('#btn-start-generated')?.addEventListener('click', () => {
-    const genExam = generateParametricExam();
+    const genExam = generateParametricExam(session.genConfig);
     startExam(genExam, root, navigate, onProgressChange);
   });
 }
@@ -269,10 +336,8 @@ function renderLobby(root, navigate, onProgressChange) {
 function renderRunner(root, navigate, onProgressChange) {
   const exam = session.exam;
   const total = exam.questions.length;
-  const answeredCount = exam.questions.filter((q) => {
-    const val = session.answers[q.id];
-    return val !== undefined && String(val).trim() !== '';
-  }).length;
+  const pointPerQ = (10 / total).toFixed(2);
+  const answeredCount = countAnswered();
 
   const visibleIndices = session.showAllMode
     ? exam.questions.map((_, i) => i)
@@ -331,7 +396,7 @@ function renderRunner(root, navigate, onProgressChange) {
           <div class="question-card-head">
             <div class="question-meta">
               <span class="question-number">Question ${idx + 1}</span>
-              <span class="tag">Marked out of 1.00</span>
+              <span class="tag">Marked out of ${pointPerQ}</span>
               <span class="tag tag-accent">${escapeHtml(q.tag)}</span>
             </div>
             <button
@@ -384,7 +449,7 @@ function renderRunner(root, navigate, onProgressChange) {
 
   root.innerHTML = `
     <header class="page-header">
-      <div class="page-kicker">${escapeHtml(exam.code)} · ĐANG LÀM BÀI THI THỬ</div>
+      <div class="page-kicker">${escapeHtml(exam.code)} · ${total} CÂU · ĐANG LÀM BÀI</div>
       <h2 class="page-title">${escapeHtml(exam.title)}</h2>
     </header>
 
@@ -392,7 +457,7 @@ function renderRunner(root, navigate, onProgressChange) {
       <div class="toolbar-group">
         <span class="tag tag-accent">Đã trả lời: ${answeredCount} / ${total}</span>
         <button type="button" class="btn btn-sm" id="btn-toggle-view-mode">
-          ${session.showAllMode ? 'Chế độ: Từng câu một' : 'Chế độ: Hiện cả 10 câu'}
+          ${session.showAllMode ? 'Chế độ: Từng câu một' : `Chế độ: Hiện cả ${total} câu`}
         </button>
       </div>
       <div class="toolbar-group">
@@ -412,7 +477,7 @@ function renderRunner(root, navigate, onProgressChange) {
           ${session.selectedMinutes > 0 ? formatDuration(session.remainingSec) : 'Tự do'}
         </div>
 
-        <div class="lms-nav-title">Quiz navigation</div>
+        <div class="lms-nav-title">Quiz navigation (${total} câu)</div>
         <div class="lms-q-grid">
           ${navTilesHtml}
         </div>
@@ -429,7 +494,6 @@ function renderRunner(root, navigate, onProgressChange) {
     </div>
   `;
 
-  // Wire numerical inputs without re-rendering whole view on every keystroke
   root.querySelectorAll('[data-exam-num]').forEach((input) => {
     input.addEventListener('input', (e) => {
       const qid = e.target.getAttribute('data-exam-num');
@@ -438,7 +502,6 @@ function renderRunner(root, navigate, onProgressChange) {
     });
   });
 
-  // Wire MCQ radios
   root.querySelectorAll('[data-exam-mcq]').forEach((radio) => {
     radio.addEventListener('change', (e) => {
       const qid = e.target.getAttribute('data-exam-mcq');
@@ -450,7 +513,6 @@ function renderRunner(root, navigate, onProgressChange) {
     });
   });
 
-  // Wire Flag buttons
   root.querySelectorAll('[data-flag-qid]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const qid = btn.getAttribute('data-flag-qid');
@@ -460,7 +522,6 @@ function renderRunner(root, navigate, onProgressChange) {
     });
   });
 
-  // Wire Nav Grid jumps
   root.querySelectorAll('[data-jump-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.getAttribute('data-jump-idx'));
@@ -546,7 +607,8 @@ function updateNavTilesLive(root) {
 function renderReview(root, navigate, onProgressChange) {
   const exam = session.exam;
   const res = session.reviewResults;
-  const pct = Math.round((res.totalScore / res.totalMax) * 100);
+  const pct = Math.round((res.correctCount / res.totalCount) * 100);
+  const pointPerQ = (10 / res.totalCount).toFixed(2);
 
   const chapterSummaryRows = res.chapterBreakdown
     .map(
@@ -568,7 +630,11 @@ function renderReview(root, navigate, onProgressChange) {
   const reviewCardsHtml = res.perQuestion
     .map(({ question, userAnswer, grade }, idx) => {
       const statusClass = grade.isCorrect ? 'tag-ok' : 'tag-err';
-      const statusLabel = grade.isCorrect ? 'Correct · 1.00 / 1.00' : grade.answered ? 'Incorrect · 0.00 / 1.00' : 'Not answered · 0.00 / 1.00';
+      const statusLabel = grade.isCorrect
+        ? `Correct · ${pointPerQ} / ${pointPerQ}`
+        : grade.answered
+        ? `Incorrect · 0.00 / ${pointPerQ}`
+        : `Not answered · 0.00 / ${pointPerQ}`;
 
       let submittedDisplay = '<em>(Bỏ trống)</em>';
       if (grade.answered) {
@@ -621,13 +687,13 @@ function renderReview(root, navigate, onProgressChange) {
     </header>
 
     <div class="score-banner">
-      <div class="score-banner-grade">Grade: ${res.totalScore.toFixed(2)} out of ${res.totalMax.toFixed(2)} (${pct}%)</div>
+      <div class="score-banner-grade">Grade: ${res.grade10.toFixed(2)} out of 10.00 (${pct}%)</div>
       <div class="stat-sub" style="margin-top: 6px;">
-        Thời gian hoàn thành: <strong>${formatDuration(res.durationSec)}</strong> · Đúng ${res.totalScore}/${res.totalMax} câu
+        Thời gian hoàn thành: <strong>${formatDuration(res.durationSec)}</strong> · Đúng ${res.correctCount} / ${res.totalCount} câu (quy đổi thang 10)
       </div>
       <div class="btn-row" style="margin-top: 14px;">
         <button type="button" class="btn btn-primary" id="btn-retake-same">Làm lại đề này</button>
-        <button type="button" class="btn" id="btn-new-parametric">Sinh đề mới đổi số &amp; Thi tiếp</button>
+        <button type="button" class="btn" id="btn-new-parametric">Tạo đề mới (${session.genConfig.count} câu) &amp; Thi tiếp</button>
         <button type="button" class="btn" id="btn-back-lobby">Về danh sách đề thi</button>
       </div>
     </div>
@@ -651,7 +717,7 @@ function renderReview(root, navigate, onProgressChange) {
     <div class="lms-layout">
       <div>${reviewCardsHtml}</div>
       <aside class="lms-sidebar">
-        <div class="lms-nav-title">Tổng kết 10 câu</div>
+        <div class="lms-nav-title">Tổng kết ${res.totalCount} câu</div>
         <div class="lms-q-grid">${navTilesHtml}</div>
         <div class="lms-legend">
           <span>■ Xanh lá: Trả lời đúng</span>
@@ -681,7 +747,7 @@ function renderReview(root, navigate, onProgressChange) {
   });
 
   root.querySelector('#btn-new-parametric')?.addEventListener('click', () => {
-    startExam(generateParametricExam(), root, navigate, onProgressChange);
+    startExam(generateParametricExam(session.genConfig), root, navigate, onProgressChange);
   });
 
   const goLobby = () => {

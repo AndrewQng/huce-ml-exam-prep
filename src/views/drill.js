@@ -31,7 +31,7 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
     `<option value="0" ${drillState.chapter === 0 ? 'selected' : ''}>Tất cả 8 chương (${allQuestions.length} câu)</option>`,
     ...CHAPTERS.map((c) => {
       const count = allQuestions.filter((q) => q.chapter === c.id).length;
-      return `<option value="${c.id}" ${drillState.chapter === c.id ? 'selected' : ''}>${c.code} — ${escapeHtml(c.shortTitle)} (${count})</option>`;
+      return `<option value="${c.id}" ${drillState.chapter === c.id ? 'selected' : ''}>${c.code}: ${escapeHtml(c.shortTitle)} (${count})</option>`;
     })
   ].join('');
 
@@ -46,8 +46,7 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
       <div class="page-kicker">LUYỆN THEO CHƯƠNG · CHẤM NGAY TỪNG CÂU</div>
       <h2 class="page-title">Luyện tập theo chương (Điền số &amp; Lý thuyết)</h2>
       <p class="page-lead">
-        Rèn kỹ năng tính tay và xử lý bẫy lý thuyết theo từng chương. Chấp nhận cả dấu chấm <code>.</code> và dấu phẩy <code>,</code> thập phân.
-        Bấm <strong>Kiểm tra</strong> để chấm điểm và xem lời giải chi tiết ngay lập tức.
+        Luyện tính tay và kiểm tra các bẫy lý thuyết theo từng chương, bám sát 100% nội dung slide. Ô nhập số chấp nhận cả dấu chấm <code>.</code> và dấu phẩy <code>,</code>, chấm điểm kèm lời giải ngay khi bấm <strong>Kiểm tra</strong>.
       </p>
     </header>
 

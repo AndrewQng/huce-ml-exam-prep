@@ -52,8 +52,7 @@ export function renderFormulas(root, selectedChapter, navigate) {
       <div class="page-kicker">TRA CỨU NHANH · BẢNG CÔNG THỨC CHUẨN HUCE</div>
       <h2 class="page-title">Bảng công thức tổng hợp 8 Chương</h2>
       <p class="page-lead">
-        Tổng hợp toàn bộ công thức tính tay, ký hiệu biến và điều kiện áp dụng theo đúng bộ slide bài giảng.
-        Hỗ trợ in trực tiếp ra giấy A4 gọn gàng không dính menu điều hướng.
+        Tập hợp đầy đủ công thức tính tay, ký hiệu biến và điều kiện áp dụng trong cả 8 chương slide. Bạn có thể bấm nút bên dưới để in gọn ra giấy A4.
       </p>
     </header>
 

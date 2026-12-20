@@ -72,15 +72,14 @@ export function renderOverview(root, navigate) {
         </table>
       </div>
     `
-    : '<p class="stat-sub">Chưa có lượt thi thử nào được ghi nhận. Hãy bắt đầu với <strong>Đề gốc HUCE LMS</strong> để làm quen đúng cấu trúc đề thật.</p>';
+    : '<p class="stat-sub">Chưa có lượt thi thử nào. Bạn có thể bắt đầu bằng <strong>Đề gốc HUCE LMS</strong> để quen giao diện, rồi làm tiếp các đề Vận dụng và Nâng cao 15 đến 20 câu.</p>';
 
   root.innerHTML = `
     <header class="page-header">
       <div class="page-kicker">HỌC PHẦN 608807 · ĐH XÂY DỰNG HÀ NỘI</div>
-      <h2 class="page-title">Hệ thống Ôn tập &amp; Thi thử Học máy</h2>
+      <h2 class="page-title">Ôn tập và Thi thử Học máy</h2>
       <p class="page-lead">
-        Tài liệu 8 chương biên soạn sát hệ thống ký hiệu slide I2ML và định dạng kiểm tra điền số tính tay trên HUCE LMS.
-        Mọi tiến độ học và lịch sử điểm thi được lưu trực tiếp trên trình duyệt (không cần máy chủ).
+        Toàn bộ tài liệu, sơ đồ minh họa và đề thi bám sát 100% nội dung 8 chương slide bài giảng (I2ML) và hình thức làm bài trên HUCE LMS. Tiến độ học và điểm thi được lưu trực tiếp trên trình duyệt.
       </p>
     </header>
 
@@ -88,7 +87,7 @@ export function renderOverview(root, navigate) {
       <div class="stat-box">
         <div class="stat-label">Tài liệu đã ôn</div>
         <div class="stat-value">${progress.readChapters.length} / ${CHAPTERS.length}</div>
-        <div class="stat-sub">Chương học (Ch.1 – Ch.8)</div>
+        <div class="stat-sub">8 chương thuần slide</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Luyện tập đúng</div>
@@ -98,12 +97,12 @@ export function renderOverview(root, navigate) {
       <div class="stat-box">
         <div class="stat-label">Lượt thi thử</div>
         <div class="stat-value">${progress.examHistory.length}</div>
-        <div class="stat-sub">${MOCK_EXAMS.length} đề cố định + sinh vô hạn</div>
+        <div class="stat-sub">${MOCK_EXAMS.length} đề phân tầng + sinh tự động</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Điểm cao nhất</div>
-        <div class="stat-value">${hasExams ? bestExam.toFixed(1) + ' / 10' : '—'}</div>
-        <div class="stat-sub">Thang điểm 10 HUCE LMS</div>
+        <div class="stat-value">${hasExams ? bestExam.toFixed(1) + ' / 10' : 'Chưa có'}</div>
+        <div class="stat-sub">Quy đổi thang điểm 10</div>
       </div>
     </section>
 

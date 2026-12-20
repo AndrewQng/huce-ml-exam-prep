@@ -5,8 +5,8 @@ Ngữ cảnh miền cho hệ thống tài liệu ôn tập và đề thi thử h
 ## Language
 
 **Chương học (Course Chapter)**:
-Một trong 8 đơn vị kiến thức đánh số theo bộ slide giảng dạy và đề thi thử HUCE LMS (Ch.1 Cơ sở ML, Ch.2 Tối ưu hóa & Hồi quy, Ch.3 Phân loại, Ch.4 Đánh giá mô hình, Ch.5 k-NN, Ch.6 CART, Ch.7 Random Forest, Ch.8 MLP).
-_Avoid_: Bài học, chủ đề, đánh số chương theo đề cương Y2021
+Một trong 8 đơn vị kiến thức đánh số theo bộ slide giảng dạy và đề thi thử HUCE LMS (Ch.1 Cơ sở ML, Ch.2 Hồi quy có giám sát, Ch.3 Phân loại, Ch.4 Đánh giá mô hình, Ch.5 k-NN, Ch.6 CART, Ch.7 Random Forest, Ch.8 MLP). Toàn bộ nội dung thuần 100% từ slide bài giảng, không đưa thêm nội dung thực hành Scikit-learn ngoài slide.
+_Avoid_: Bài học, chủ đề, đánh số chương theo đề cương Y2021, kiến thức ngoài slide (Ridge/Lasso/ElasticNet, Pipeline, GridSearchCV)
 
 **Câu hỏi điền số (Numerical Question)**:
 Câu hỏi tính toán bằng tay yêu cầu thí sinh nhập một giá trị số học (chấp nhận cả dấu `.` và `,` cùng dung sai làm tròn theo quy định từng câu), mô phỏng dạng câu hỏi trọng tâm của đề thi HUCE LMS.
@@ -29,25 +29,25 @@ Chế độ làm bài lẻ theo từng Chương học, cho phép lọc dạng c�
 _Avoid_: Bài kiểm tra, đề thi thử
 
 **Đề thi thử (Mock Exam)**:
-Một bài thi tổng hợp 10 câu (thang 10 điểm, mặc định 45 phút với tùy chọn 30/45/60 phút hoặc tự do) mô phỏng trải nghiệm HUCE LMS với điều hướng câu hỏi, đánh dấu cờ (Flag), bộ đếm thời gian và chỉ chấm điểm + mở lời giải sau khi nộp bài. Gồm 3 loại: **Đề gốc HUCE** (10 câu nguyên bản từ ảnh đề mẫu), **Đề chuẩn hóa** (4 đề cố định phủ đều 8 chương) và **Đề sinh tự động** (tạo bộ số liệu mới mỗi lượt để luyện tính tay không lặp).
-_Avoid_: Bài tập tổng hợp, quiz tự do
+Một bài thi tổng hợp (số câu linh hoạt 10, 15 hoặc 20 câu, chấm quy đổi về thang 10 điểm) mô phỏng trải nghiệm HUCE LMS với điều hướng câu hỏi, đánh dấu cờ (Flag), bộ đếm thời gian và chỉ chấm điểm kèm lời giải sau khi nộp bài. Gồm 3 loại: **Đề gốc HUCE** (10 câu nguyên bản từ ảnh đề mẫu), **Đề chuẩn hóa phân tầng** (3 mức độ: Cơ bản 10 câu, Vận dụng 15 câu, Tổng lực 20 câu) và **Đề sinh tự động** (tùy chọn số câu, độ khó và tỷ lệ điền số/trắc nghiệm).
+_Avoid_: Bài tập tổng hợp, quiz cố định cứng 10 câu
 
 ## Relationships
 
 - Một **Chương học** có đúng một **Tài liệu chương** và đóng góp công thức vào **Bảng công thức**
-- Một **Chương học** chứa nhiều **Câu hỏi điền số** và nhiều **Câu hỏi lý thuyết**
+- Một **Chương học** chứa nhiều **Câu hỏi điền số** và nhiều **Câu hỏi lý thuyết** thuần từ slide bài giảng
 - Một **Luyện theo chương** lọc các **Câu hỏi điền số** và **Câu hỏi lý thuyết** thuộc một **Chương học**
-- Một **Đề thi thử** gồm đúng 10 câu hỏi (ưu tiên **Câu hỏi điền số** chuẩn HUCE LMS) lấy từ tập các **Chương học**
+- Một **Đề thi thử** gồm 10, 15 hoặc 20 câu hỏi (quy đổi thang 10 điểm) theo mức độ Cơ bản, Vận dụng hoặc Tổng lực lấy hoàn toàn từ 8 **Chương học** slide
 
 ## Example dialogue
 
-> **Sinh viên:** "Chương 5 trong đề cương là Mạng nơ-ron, sao đề thi thử ghi Chương 5 là k-NN còn MLP lại là Chương 8?"
-> **Giảng viên:** "Đề thi bám theo hệ thống đánh số **Chương học** của bộ slide I2ML: Chương 5 là k-NN, Chương 7 là Random Forest và Chương 8 là Mạng nơ-ron MLP."
+> **Sinh viên:** "Thi thật có ra phần code Scikit-learn như Pipeline, Ridge/Lasso hay GridSearchCV từ các buổi thực hành không?"
+> **Giảng viên:** "Không. Thông báo lớp 68PM1&PM2 khẳng định nội dung thi chỉ nằm trong bộ slide 8 **Chương học** và không có gì ngoài slide, nhưng số câu và độ khó sẽ thay đổi so với **Đề gốc HUCE**."
 > **Sinh viên:** "Khi tôi làm **Luyện theo chương** thì có tính giờ không?"
-> **Giảng viên:** "Không — **Luyện theo chương** chấm ngay từng câu để học; chỉ **Đề thi thử** mới mô phỏng đồng hồ đếm ngược, cắm cờ và ẩn lời giải cho đến khi nộp bài."
+> **Giảng viên:** "Không. **Luyện theo chương** chấm ngay từng câu để học; chỉ **Đề thi thử** mới mô phỏng đồng hồ đếm ngược, cắm cờ và ẩn lời giải cho đến khi nộp bài."
 
 ## Flagged ambiguities
 
-- **Đánh số chương**: Đề cương `608807.Học máy.Y2021.docx` đánh số 7 chương (Ch.4 SVM, Ch.5 Mạng nơ-ron, Ch.6 Học không giám sát), khác hoàn toàn với slide giảng dạy và đề thi thử HUCE LMS — **đã chốt**: dùng hệ thống 8 **Chương học** theo slide và đề thi thử (gồm cả Ch.7 Random Forest và Ch.8 MLP).
-- **Hình thức thi cuối kỳ**: Đề cương ghi "Tự luận", nhưng đề thi thử HUCE LMS là 10 **Câu hỏi điền số** — **đã chốt**: lấy **Câu hỏi điền số** làm trọng tâm và bổ sung **Câu hỏi lý thuyết** trắc nghiệm.
-- **Tách biệt kho tài liệu gốc**: Thư mục `Học Máy/` chứa PDF sách giáo trình bản quyền và ảnh nặng — **đã chốt**: mã nguồn web nằm độc lập trong `ml-exam-web/` để đẩy lên public repo `AndrewQng/huce-ml-exam-prep`.
+- **Đánh số chương**: Đề cương `608807.Học máy.Y2021.docx` đánh số 7 chương (Ch.4 SVM, Ch.5 Mạng nơ-ron, Ch.6 Học không giám sát), khác hoàn toàn với slide giảng dạy và đề thi thử HUCE LMS. Đã chốt: dùng hệ thống 8 **Chương học** theo slide và đề thi thử (gồm cả Ch.7 Random Forest và Ch.8 MLP).
+- **Hình thức thi cuối kỳ & Phạm vi slide**: Đề cương ghi "Tự luận", nhưng thông báo giảng viên (16/12) và đề mẫu HUCE LMS xác nhận thi trực tuyến qua Safe Exam Browser (SEB), nội dung thuần 100% trong slide (không bao gồm phần thực hành Scikit-learn ngoài slide), số câu và độ khó khi thi thật thay đổi so với đề mẫu. Đã chốt: lọc sạch kiến thức ngoài slide trên toàn web và thiết kế **Đề thi thử** phân tầng 10/15/20 câu (quy đổi thang 10) từ Cơ bản đến Nâng cao.
+- **Tách biệt kho tài liệu gốc**: Thư mục `Học Máy/` chứa PDF sách giáo trình bản quyền và ảnh nặng. Đã chốt: mã nguồn web nằm độc lập trong `ml-exam-web/` để đẩy lên public repo `AndrewQng/huce-ml-exam-prep`.

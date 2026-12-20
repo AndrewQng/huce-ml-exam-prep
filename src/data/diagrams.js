@@ -5,9 +5,9 @@
 
 export const CHAPTER_DIAGRAMS = {
   1: {
-    title: 'Hình 1.1 — Khung H–R–O của Học có giám sát & Minh họa 1 bước Gradient Descent',
+    title: 'Hình 1.1: Khung H-R-O và 1 bước cập nhật Gradient Descent',
     caption:
-      'Trái: 3 thành phần cốt lõi (H, R, O) biến tập dữ liệu D và siêu tham số λ thành mô hình f̂. Phải: cập nhật θ[1] = θ[0] − α·∇R_emp(θ[0]) đi ngược hướng đạo hàm trên đường cong rủi ro lồi R_emp(θ) = 2(θ − 3)² + 5.',
+      'Bên trái: 3 thành phần H, R, O kết hợp dữ liệu D và siêu tham số λ để tìm mô hình f̂. Bên phải: bước nhảy θ[1] = θ[0] - α·∇R_emp(θ[0]) đi ngược chiều dốc để tiến về đáy parabol R_emp(θ) = 2(θ - 3)² + 5.',
     svg: `
       <svg viewBox="0 0 820 280" width="100%" role="img" aria-label="Khung H-R-O và minh họa Gradient Descent">
         <!-- Left Panel: H-R-O Framework -->
@@ -109,9 +109,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   2: {
-    title: 'Hình 2.1 — Phần dư OLS & So sánh độ bền vững L1 (LAD) vs L2 (OLS) trước Outlier',
+    title: 'Hình 2.1: Phần dư OLS và so sánh L1 (LAD) với L2 (OLS) khi có ngoại lai',
     caption:
-      'Trái: Điểm ngoại lai kéo mạnh đường hồi quy L2 (vì bình phương phần dư), trong khi L1 ổn định hơn hẳn. Phải: Hàm mất mát L2 tăng bậc hai (r tăng 3× → L2 tăng 9×), còn L1 tuyến tính nhưng gãy góc (không khả vi) tại r = 0.',
+      'Bên trái: điểm ngoại lai kéo mạnh đường hồi quy L2 vì sai số bị bình phương, trong khi đường L1 vẫn bám sát phần lớn dữ liệu. Bên phải: L2 tăng rất nhanh theo bậc hai, còn L1 tăng đều nhưng gãy góc tại r = 0.',
     svg: `
       <svg viewBox="0 0 820 270" width="100%" role="img" aria-label="So sánh L1 và L2 trước outlier và đồ thị hàm mất mát">
         <!-- Left Panel -->
@@ -187,9 +187,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   3: {
-    title: 'Hình 3.1 — Hàm Sigmoid (Logistic) & Ranh giới quyết định LDA (Tuyến tính) vs QDA (Bậc hai)',
+    title: 'Hình 3.1: Hàm Sigmoid và ranh giới quyết định của LDA so với QDA',
     caption:
-      'Trái: Sigmoid nén điểm số θᵀx về xác suất (0,1); ngưỡng mặc định π = 0.5 ứng với θᵀx = 0, hệ số α lớn làm đường cong dốc hơn. Phải: LDA dùng chung Σ tạo siêu phẳng thẳng, còn QDA dùng Σ_k riêng tạo ranh giới cong bậc hai.',
+      'Bên trái: Sigmoid nén điểm số θᵀx về xác suất trong khoảng (0, 1), với ngưỡng 0.5 ứng tại θᵀx = 0. Bên phải: LDA dùng chung một ma trận Σ nên ranh giới là đường thẳng, còn QDA ước lượng Σ_k riêng cho từng lớp nên tạo ra ranh giới cong bậc hai.',
     svg: `
       <svg viewBox="0 0 820 270" width="100%" role="img" aria-label="Hàm Sigmoid và so sánh ranh giới LDA vs QDA">
         <!-- Left Panel: Sigmoid -->
@@ -254,9 +254,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   4: {
-    title: 'Hình 4.1 — Đường cong Chữ U (Underfitting / Overfitting) & Đường cong ROC (Đề mẫu HUCE)',
+    title: 'Hình 4.1: Đường cong hình chữ U (Underfitting, Overfitting) và đường cong ROC',
     caption:
-      'Trái: Tăng độ phức tạp làm Train Error giảm đơn điệu nhưng Test Error tạo hình chữ U (OF = GE − R̄_emp). Phải: Dựng đường cong ROC cho 5 mẫu Đề mẫu HUCE (Pos: 0.90, 0.60, 0.45; Neg: 0.75, 0.20) — mỗi Pos lên 1/3, mỗi Neg sang phải 1/2, diện tích AUC = 4/6 = 0.6667.',
+      'Bên trái: khi mô hình phức tạp hơn, sai số train luôn giảm nhưng sai số test tạo hình chữ U. Bên phải: cách dựng đường cong ROC cho 5 mẫu Đề gốc HUCE (gặp Pos bước lên 1/3, gặp Neg bước sang phải 1/2), cho diện tích AUC = 4/6 = 0.6667.',
     svg: `
       <svg viewBox="0 0 820 285" width="100%" role="img" aria-label="Đường cong Underfitting Overfitting và Đường cong ROC 5 mẫu">
         <!-- Left Panel: Bias-Variance U Curve -->
@@ -354,9 +354,9 @@ export const CHAPTER_DIAGRAMS = {
       </svg>
     `,
     extra: {
-      title: 'Hình 4.2 — Sơ đồ quyết định chọn chiến lược Tái lấy mẫu (Slide Ch.4 trang 68)',
+      title: 'Hình 4.2: Sơ đồ chọn phương pháp tái lấy mẫu (slide Ch.4 trang 68)',
       caption:
-        'Quy trình chọn chiến lược Resampling theo kích thước mẫu và độ phức tạp mô hình; luôn nhớ dùng Stratified CV khi mất cân bằng lớp và Grouped CV khi nhiều mẫu thuộc cùng 1 đối tượng.',
+        'Cách chọn chiến lược tái lấy mẫu theo cỡ mẫu và độ phức tạp mô hình. Dùng thêm Stratified CV khi lớp mất cân bằng và Grouped CV khi nhiều quan sát thuộc cùng một đối tượng.',
       svg: `
         <svg viewBox="0 0 820 220" width="100%" role="img" aria-label="Sơ đồ chọn chiến lược tái lấy mẫu Resampling Slide 68">
           <rect x="10" y="10" width="800" height="200" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
@@ -429,9 +429,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   5: {
-    title: 'Hình 5.1 — Tập lân cận k-NN & Hình học khoảng cách Manhattan (L1) vs Euclid (L2)',
+    title: 'Hình 5.1: Vùng lân cận k-NN và khoảng cách Manhattan so với Euclid',
     caption:
-      'Trái: Vòng tròn k = 3 chọn 2 điểm lớp B và 1 điểm lớp A (biểu quyết đa số → lớp B, π̂_B = 2/3); tăng k làm vòng tròn mở rộng và có thể đổi nhãn dự đoán. Phải: Ví dụ slide từ (1,1) đến (5,4) có d_Manhattan = 4 + 3 = 7 còn d_Euclid = √(4² + 3²) = 5.',
+      'Bên trái: với k = 3 có 2 điểm lớp B và 1 điểm lớp A nên mô hình chọn lớp B (67%); tăng k lên 7 làm vùng mở rộng và đổi sang lớp A. Bên phải: từ (1, 1) tới (5, 4), đi theo lưới (Manhattan) dài 4 + 3 = 7, còn đường chim bay (Euclid) dài 5.',
     svg: `
       <svg viewBox="0 0 820 265" width="100%" role="img" aria-label="Tập lân cận k-NN và khoảng cách Manhattan vs Euclid">
         <!-- Left Panel: k-NN neighborhoods -->
@@ -509,9 +509,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   6: {
-    title: 'Hình 6.1 — Cấu trúc Cây quyết định CART & Phân hoạch Không gian Song song trục',
+    title: 'Hình 6.1: Cây quyết định CART và chia vùng chữ nhật song song trục',
     caption:
-      'Trái: Cây nhị phân CART đặt điều kiện trên một đặc trưng đơn lẻ tại mỗi nút; nét đứt minh họa nhánh con bị hậu cắt tỉa bởi CCP (R_reg = R_emp + α|T|). Phải: Tương ứng với phân hoạch không gian đặc trưng thành các vùng chữ nhật song song trục tọa độ Q_1, Q_2, Q_3.',
+      'Bên trái: mỗi nút chỉ kiểm tra một đặc trưng đơn lẻ; nhánh nét đứt minh họa phần bị hậu cắt tỉa CCP khi hệ số phạt α đủ lớn. Bên phải: không gian 2 chiều được cắt thành các hình chữ nhật Q_1, Q_2, Q_3 song song với hai trục tọa độ.',
     svg: `
       <svg viewBox="0 0 820 270" width="100%" role="img" aria-label="Cây quyết định CART và phân hoạch vùng chữ nhật song song trục">
         <!-- Left Panel: CART Binary Tree -->
@@ -594,9 +594,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   7: {
-    title: 'Hình 7.1 — Kiến trúc Random Forest: Bootstrap (IB 63.2% / OOB 36.8%), mtry & Tổng hợp',
+    title: 'Hình 7.1: Kiến trúc Random Forest (Bootstrap, mtry, tổng hợp và OOB)',
     caption:
-      'Mỗi cây thứ m huấn luyện độc lập trên mẫu bootstrap D[m] (≈ 63.2% mẫu gốc) và rút ngẫu nhiên mtry đặc trưng tại mỗi nút chia để giảm tương quan ρ. Các mẫu ngoài túi OOB[m] (≈ 36.8%) dùng để ước lượng sai số OOB miễn phí và không chệch lạc quan.',
+      'Mỗi cây huấn luyện độc lập trên mẫu bootstrap D[m] (khoảng 63.2% mẫu gốc) và rút ngẫu nhiên mtry đặc trưng ở mỗi nút chia để giảm tương quan ρ. Khoảng 36.8% mẫu ngoài túi OOB[m] dùng để chấm sai số miễn phí mà không bị lạc quan.',
     svg: `
       <svg viewBox="0 0 820 270" width="100%" role="img" aria-label="Kiến trúc Random Forest, Bootstrap OOB và tổng hợp dự đoán">
         <rect x="10" y="10" width="800" height="250" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
@@ -678,9 +678,9 @@ export const CHAPTER_DIAGRAMS = {
   },
 
   8: {
-    title: 'Hình 8.1 — Kiến trúc MLP (Ký hiệu Ma trận Câu 10 HUCE) & Hàm kích hoạt ReLU vs Sigmoid',
+    title: 'Hình 8.1: Sơ đồ mạng MLP (Câu 10 Đề mẫu HUCE) và hàm ReLU so với Sigmoid',
     caption:
-      'Trái: Sơ đồ mạng MLP 2 → 2 → 1 đúng số liệu Câu 10 Đề gốc HUCE (cột 1 của W nối vào nơ-ron ẩn 1, cột 2 nối vào nơ-ron ẩn 2: z_in = Wᵀx + b → ReLU → f(x) = uᵀz_out + c = 4). Phải: ReLU có đạo hàm bằng 1 khi v > 0 (tránh vanishing gradient tốt hơn Sigmoid).',
+      'Bên trái: mạng 2 vào, 2 ẩn ReLU và 1 đầu ra theo đúng số liệu Câu 10 Đề gốc HUCE (nhớ nhân từng cột của ma trận W với x). Bên phải: ReLU giữ nguyên đạo hàm bằng 1 khi v > 0, còn đạo hàm Sigmoid tối đa chỉ đạt 0.25.',
     svg: `
       <svg viewBox="0 0 820 275" width="100%" role="img" aria-label="Sơ đồ mạng nơ-ron MLP Câu 10 HUCE và hàm kích hoạt ReLU vs Sigmoid">
         <!-- Left Panel: MLP Forward Pass Diagram -->
