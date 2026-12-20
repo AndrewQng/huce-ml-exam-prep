@@ -1,15 +1,16 @@
-import { MOCK_EXAMS } from '../data/mock-exams.js';
-import { generateParametricExam } from '../data/exam-generator.js';
+import { MOCK_EXAMS } from '../data/mock-exams.js?v=20261221a';
+import { generateParametricExam } from '../data/exam-generator.js?v=20261221a';
 import { gradeQuestion } from '../utils/grading.js';
 import { loadProgress, recordExamAttempt } from '../utils/storage.js';
 import { escapeHtml, formatDuration, renderMath } from '../utils/math.js';
 
 const session = {
   mode: 'lobby', // 'lobby' | 'running' | 'review'
-  selectedMinutes: 45,
+  selectedMinutes: 60,
+  hideHints: false,
   genConfig: {
     count: 15,
-    difficulty: 'mixed',
+    difficulty: 'hardcore',
     mix: 'numerical'
   },
   exam: null,
@@ -138,6 +139,7 @@ function submitExam(root, navigate, onProgressChange) {
 }
 
 function levelBadgeClass(levelKey) {
+  if (levelKey === 'hardcore') return 'tag-hardcore';
   if (levelKey === 'hard') return 'tag-err';
   if (levelKey === 'medium') return 'tag-warn';
   return 'tag-ok';
@@ -145,13 +147,16 @@ function levelBadgeClass(levelKey) {
 
 function renderLobby(root, navigate, onProgressChange) {
   const progress = loadProgress();
-  const origExam = MOCK_EXAMS[0];
-  const stdExams = MOCK_EXAMS.slice(1);
+  const origExam = MOCK_EXAMS.find((e) => e.category === 'original') || MOCK_EXAMS[0];
+  const hardcoreExams = MOCK_EXAMS.filter((e) => e.category === 'hardcore');
+  const stdExams = MOCK_EXAMS.filter((e) => e.category === 'standard');
 
   const timeOptions = [
     { val: 30, label: '30 phút' },
     { val: 45, label: '45 phút' },
     { val: 60, label: '60 phút' },
+    { val: 75, label: '75 phút' },
+    { val: 90, label: '90 phút' },
     { val: 0, label: 'Không giới hạn' }
   ]
     .map(
@@ -225,6 +230,12 @@ function renderLobby(root, navigate, onProgressChange) {
         <span class="toolbar-label">Thời lượng bài thi:</span>
         ${timeOptions}
       </div>
+      <div class="toolbar-group">
+        <label class="toolbar-check">
+          <input type="checkbox" id="chk-hide-hints" ${session.hideHints ? 'checked' : ''} />
+          <span>Ẩn mọi gợi ý định dạng (Chế độ SEB cứng)</span>
+        </label>
+      </div>
     </div>
 
     <h3 class="section-heading">1. Đề gốc HUCE LMS và Bộ sinh đề tùy chỉnh</h3>
@@ -245,12 +256,12 @@ function renderLobby(root, navigate, onProgressChange) {
     <div class="panel panel-surface">
       <div class="panel-header">
         <div>
-          <span class="tag tag-accent" style="margin-right: 6px;">ĐỀ SINH TỰ ĐỘNG</span>
-          <span class="panel-title">Tạo đề mới đổi số liệu (tùy chọn số câu và độ khó)</span>
+          <span class="tag tag-hardcore" style="margin-right: 6px;">ĐỀ SINH TỰ ĐỘNG</span>
+          <span class="panel-title">Tạo đề mới đổi số liệu (có chế độ Thực chiến Không công thức)</span>
         </div>
       </div>
       <p class="stat-sub" style="margin-bottom: 12px;">
-        Mỗi lần tạo sẽ sinh bộ số liệu hoàn toàn mới từ công thức trong 8 chương slide, chấm quy đổi về thang điểm 10 kèm lời giải chi tiết.
+        Mỗi lần tạo sẽ sinh bộ số liệu hoàn toàn mới từ 8 chương slide, chấm quy đổi về thang điểm 10 kèm lời giải chi tiết. Chọn mức <strong>Thực chiến · Không công thức</strong> để ẩn hoàn toàn công thức chung, chỉ giữ keyword.
       </p>
       <div class="toolbar-group" style="margin-bottom: 14px;">
         <label class="toolbar-label" for="gen-count">Số câu:</label>
@@ -258,13 +269,15 @@ function renderLobby(root, navigate, onProgressChange) {
           <option value="10" ${session.genConfig.count === 10 ? 'selected' : ''}>10 câu</option>
           <option value="15" ${session.genConfig.count === 15 ? 'selected' : ''}>15 câu (Khuyên dùng)</option>
           <option value="20" ${session.genConfig.count === 20 ? 'selected' : ''}>20 câu (Tổng lực)</option>
+          <option value="25" ${session.genConfig.count === 25 ? 'selected' : ''}>25 câu (Tử chiến)</option>
         </select>
 
         <label class="toolbar-label" for="gen-diff">Mức độ:</label>
         <select id="gen-diff" class="field-select">
-          <option value="basic" ${session.genConfig.difficulty === 'basic' ? 'selected' : ''}>Cơ bản (giống đề mẫu)</option>
-          <option value="mixed" ${session.genConfig.difficulty === 'mixed' ? 'selected' : ''}>Hỗn hợp (Cơ bản + Nâng cao)</option>
+          <option value="hardcore" ${session.genConfig.difficulty === 'hardcore' ? 'selected' : ''}>Thực chiến · Không công thức (Chỉ keyword)</option>
           <option value="hard" ${session.genConfig.difficulty === 'hard' ? 'selected' : ''}>Nâng cao (nhiều bước tính)</option>
+          <option value="mixed" ${session.genConfig.difficulty === 'mixed' ? 'selected' : ''}>Hỗn hợp (Cơ bản + Nâng cao)</option>
+          <option value="basic" ${session.genConfig.difficulty === 'basic' ? 'selected' : ''}>Cơ bản (giống đề mẫu)</option>
         </select>
 
         <label class="toolbar-label" for="gen-mix">Dạng câu:</label>
@@ -276,7 +289,32 @@ function renderLobby(root, navigate, onProgressChange) {
       <button type="button" class="btn btn-primary" id="btn-start-generated">Tạo đề mới &amp; Thi ngay</button>
     </div>
 
-    <h3 class="section-heading">2. Bộ ${stdExams.length} đề thi thử phân tầng theo độ khó (10, 15 và 20 câu)</h3>
+    <h3 class="section-heading">2. Bộ ${hardcoreExams.length} đề Thực chiến Không công thức (Chỉ keyword · 15, 20 và 25 câu)</h3>
+    <div class="callout callout-warn" style="margin-bottom: 14px;">
+      <div class="callout-title">Quy tắc bộ đề Thực chiến (Không công thức)</div>
+      Bỏ hoàn toàn mọi công thức chuẩn trong đề bài và gợi ý (chỉ nêu <strong>keyword thuật ngữ</strong> trừ hàm riêng của bài toán không có công thức chung). Buộc thí sinh tự nhớ công thức, tự giải ngược và xâu chuỗi nhiều bước.
+    </div>
+    ${hardcoreExams
+      .map(
+        (ex) => `
+      <div class="exam-list-card">
+        <div class="exam-list-info">
+          <div style="margin-bottom: 6px;">
+            <span class="tag tag-hardcore">${ex.code}</span>
+            <span class="tag">${ex.questions.length} câu</span>
+            <span class="tag ${levelBadgeClass(ex.levelKey)}">${escapeHtml(ex.level)}</span>
+            <span class="tag">Khuyên dùng ${ex.defaultMinutes} phút</span>
+          </div>
+          <div class="exam-list-title">${escapeHtml(ex.title)}</div>
+          <div class="exam-list-meta">${escapeHtml(ex.description)}</div>
+        </div>
+        <button type="button" class="btn btn-primary" data-start-fixed="${ex.id}">Bắt đầu thi</button>
+      </div>
+    `
+      )
+      .join('')}
+
+    <h3 class="section-heading">3. Bộ ${stdExams.length} đề thi thử phân tầng theo độ khó (10, 15 và 20 câu)</h3>
     ${stdExams
       .map(
         (ex) => `
@@ -296,7 +334,7 @@ function renderLobby(root, navigate, onProgressChange) {
       )
       .join('')}
 
-    <h3 class="section-heading">3. Lịch sử các lượt nộp bài</h3>
+    <h3 class="section-heading">4. Lịch sử các lượt nộp bài</h3>
     <div class="panel">
       ${historyHtml}
     </div>
@@ -307,6 +345,10 @@ function renderLobby(root, navigate, onProgressChange) {
       session.selectedMinutes = Number(btn.getAttribute('data-time-opt'));
       renderLobby(root, navigate, onProgressChange);
     });
+  });
+
+  root.querySelector('#chk-hide-hints')?.addEventListener('change', (e) => {
+    session.hideHints = e.target.checked;
   });
 
   root.querySelector('#gen-count')?.addEventListener('change', (e) => {
@@ -365,7 +407,7 @@ function renderRunner(root, navigate, onProgressChange) {
               autocomplete="off"
             />
           </div>
-          ${q.hint ? `<div class="answer-hint" style="margin-top: 6px;">Định dạng: ${escapeHtml(q.hint)}</div>` : ''}
+          ${!session.hideHints && q.hint ? `<div class="answer-hint" style="margin-top: 6px;">Định dạng: ${escapeHtml(q.hint)}</div>` : ''}
         `;
       } else {
         const letters = ['A', 'B', 'C', 'D'];

@@ -1,9 +1,10 @@
 import { roundTo } from '../utils/grading.js';
-import { CONCEPTUAL_QUESTIONS } from './drill-bank.js';
+import { CONCEPTUAL_QUESTIONS } from './drill-bank.js?v=20261221a';
+import { HARD_CONCEPTUAL_QUESTIONS } from './hard-bank.js?v=20261221a';
 
 /**
  * Customizable Parametric Mock Exam Generator (100% pure slide content, Ch.1-Ch.8).
- * Supports flexible count (10 / 15 / 20), difficulty ('basic' | 'hard' | 'mixed'),
+ * Supports flexible count (10 / 15 / 20 / 25), difficulty ('basic' | 'mixed' | 'hard' | 'hardcore'),
  * and question mix ('numerical' | 'mixed' with 30% conceptual slide traps).
  */
 
@@ -722,6 +723,560 @@ function genHardCh8BackpropOrParams(id) {
   };
 }
 
+// ============================================================================
+// HARDCORE GENERATORS (Keyword-only, ZERO standard formulas in prompt or hint)
+// ============================================================================
+
+function genHardcoreCh1PolyDummyMatrix(id) {
+  const nNum = pick([2, 3]);
+  const k1 = randInt(3, 6);
+  const k2 = randInt(3, 6);
+  const polyTerms = nNum + nNum + (nNum * (nNum - 1)) / 2;
+  const ans = 1 + polyTerms + (k1 - 1) + (k2 - 1);
+  return {
+    id,
+    chapter: 1,
+    difficulty: 'hardcore',
+    tag: 'Ch.1: Ma trận thiết kế (Đa thức bậc 2 + Dummy)',
+    type: 'numerical',
+    prompt: `<p>Một tập dữ liệu gồm $${nNum}$ đặc trưng số thực và $2$ biến phân loại lần lượt có $${k1}$ mức và $${k2}$ mức. Người ta mở rộng nhóm đặc trưng số thành đa thức bậc $2$ đầy đủ (gồm bậc nhất, bình phương và mọi tương tác đôi), dùng <strong>Dummy encoding</strong> cho cả $2$ biến phân loại và chèn thêm cột hằng số hệ số tự do để lập <strong>ma trận thiết kế $X$</strong> cho OLS.</p><p>Hỏi ma trận thiết kế $X$ có tổng cộng bao nhiêu cột?</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0,
+    hint: 'Nhập số nguyên.',
+    solution: `<p>Gồm $1$ cột hằng số, $${polyTerms}$ cột đa thức bậc $2$ trên $${nNum}$ biến số, cùng $(${k1}-1) + (${k2}-1) = ${k1 + k2 - 2}$ cột giả. Tổng cộng $${ans}$ cột.</p>`
+  };
+}
+
+function genHardcoreCh1GD2DTwoStep(id) {
+  const a1 = pick([1, 2]);
+  const a2 = pick([1, 2]);
+  const c1 = randInt(-3, 3);
+  const c2 = randInt(-3, 3);
+  const d1 = pick([-4, -2, 2, 4]);
+  const d2 = pick([-4, -2, 2, 4]);
+  const t1_0 = c1 + d1;
+  const t2_0 = c2 + d2;
+  const alpha = pick([0.1, 0.2, 0.25]);
+  const t1_1 = t1_0 - alpha * (2 * a1 * (t1_0 - c1));
+  const t2_1 = t2_0 - alpha * (2 * a2 * (t2_0 - c2));
+  const t1_2 = t1_1 - alpha * (2 * a1 * (t1_1 - c1));
+  const t2_2 = t2_1 - alpha * (2 * a2 * (t2_1 - c2));
+  const risk2 = roundTo(a1 * (t1_2 - c1) ** 2 + a2 * (t2_2 - c2) ** 2, 4);
+  const expr1 = c1 === 0 ? '\\theta_1^2' : c1 > 0 ? `(\\theta_1 - ${c1})^2` : `(\\theta_1 + ${Math.abs(c1)})^2`;
+  const expr2 = c2 === 0 ? '\\theta_2^2' : c2 > 0 ? `(\\theta_2 - ${c2})^2` : `(\\theta_2 + ${Math.abs(c2)})^2`;
+  return {
+    id,
+    chapter: 1,
+    difficulty: 'hardcore',
+    tag: 'Ch.1: Hạ gradient 2 biến (2 bước liên tiếp)',
+    type: 'numerical',
+    prompt: `<p>Xét hàm rủi ro thực nghiệm $\\mathcal{R}_{\\text{emp}}(\\theta_1, \\theta_2) = ${a1 === 1 ? '' : a1}${expr1} + ${a2 === 1 ? '' : a2}${expr2}$. Khởi tạo tại $\\theta^{[0]} = (${t1_0}, ${t2_0})^\\top$ với tốc độ học $\\alpha = ${alpha}$.</p><p>Sau đúng <strong>2 bước</strong> cập nhật Hạ gradient đồng thời, tính giá trị hàm rủi ro $\\mathcal{R}_{\\text{emp}}(\\theta^{[2]})$.</p>`,
+    answer: risk2,
+    answerDisplay: String(risk2),
+    tolerance: 0.01,
+    hint: 'Làm tròn tối đa 4 chữ số thập phân.',
+    solution: `<p>Sau bước 1: $\\theta^{[1]} = (${roundTo(t1_1, 4)},\\; ${roundTo(t2_1, 4)})^\\top$. Sau bước 2: $\\theta^{[2]} = (${roundTo(t1_2, 4)},\\; ${roundTo(t2_2, 4)})^\\top$. Thay vào hàm rủi ro thu được $\\mathcal{R}_{\\text{emp}}(\\theta^{[2]}) = ${risk2}$.</p>`
+  };
+}
+
+function genHardcoreCh2OlsFromTable(id) {
+  const x0 = randInt(0, 2);
+  const xs = [x0, x0 + 1, x0 + 2, x0 + 3];
+  const baseY = randInt(2, 6);
+  const ys = [baseY, baseY + randInt(1, 3), baseY + randInt(1, 4), baseY + randInt(4, 7)];
+  const meanX = xs.reduce((a, b) => a + b, 0) / 4;
+  const meanY = ys.reduce((a, b) => a + b, 0) / 4;
+  let num = 0;
+  let den = 0;
+  for (let i = 0; i < 4; i++) {
+    num += (xs[i] - meanX) * (ys[i] - meanY);
+    den += (xs[i] - meanX) ** 2;
+  }
+  const b1 = num / den;
+  const b0 = meanY - b1 * meanX;
+  const xQuery = x0 + 5;
+  const ans = roundTo(b0 + b1 * xQuery, 2);
+  const pts = xs.map((x, i) => `(${x}, ${ys[i]})`).join(', ');
+  return {
+    id,
+    chapter: 2,
+    difficulty: 'hardcore',
+    tag: 'Ch.2: Khớp OLS đơn biến từ bảng số liệu thô',
+    type: 'numerical',
+    prompt: `<p>Cho $4$ điểm huấn luyện $(x, y)$: $${pts}$. Khớp mô hình <strong>Hồi quy tuyến tính đơn biến</strong> theo phương pháp bình phương tối thiểu (OLS).</p><p>Tính giá trị dự đoán của mô hình tại $x = ${xQuery}$.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.02,
+    hint: 'Làm tròn 2 chữ số thập phân.',
+    solution: `<p>Ta có $\\bar{x} = ${meanX}$, $\\bar{y} = ${meanY}$, $\\sum (x_i - \\bar{x})^2 = ${den}$, $\\sum (x_i - \\bar{x})(y_i - \\bar{y}) = ${roundTo(num, 4)}$. Suy ra $\\hat{\\theta}_1 = ${roundTo(b1, 4)}$ và $\\hat{\\theta}_0 = ${roundTo(b0, 4)}$. Dự đoán tại $x = ${xQuery}$ là $${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh2L1OrRunge(id) {
+  if (Math.random() < 0.5) {
+    const a = randInt(1, 4);
+    const b = a + randInt(1, 3);
+    const c = b + randInt(1, 3);
+    const d = c + randInt(2, 4);
+    const outlier = d + randInt(15, 25);
+    const ys = [a, b, c, d, outlier];
+    const sumAbs = ys.reduce((acc, v) => acc + Math.abs(v - c), 0);
+    const mae = roundTo(sumAbs / 5, 2);
+    return {
+      id,
+      chapter: 2,
+      difficulty: 'hardcore',
+      tag: 'Ch.2: Hồi quy hằng số tối ưu theo mất mát L1',
+      type: 'numerical',
+      prompt: `<p>Cho $5$ giá trị nhãn mục tiêu $y = (${ys.join(', ')})$. Xét mô hình dự đoán hằng số tối ưu theo <strong>mất mát $L_1$ (LAD)</strong>.</p><p>Tính sai số tuyệt đối trung bình (<strong>MAE</strong>) của mô hình tối ưu này.</p>`,
+      answer: mae,
+      answerDisplay: String(mae),
+      tolerance: 0.01,
+      hint: 'Nhập số thập phân.',
+      solution: `<p>Hằng số tối ưu theo mất mát $L_1$ là trung vị $c^* = ${c}$. Tổng độ lệch tuyệt đối bằng $${sumAbs}$, nên $\\text{MAE} = ${sumAbs}/5 = ${mae}$.</p>`
+    };
+  }
+  const d = pick([8, 10, 12, 14, 16]);
+  const ans = (d / 2) ** 2 + 1;
+  return {
+    id,
+    chapter: 2,
+    difficulty: 'hardcore',
+    tag: 'Ch.2: Số điểm tối thiểu tránh hiện tượng Runge',
+    type: 'numerical',
+    prompt: `<p>Khi nội suy đa thức bậc $d = ${d}$ trên các điểm cách đều theo điều kiện kinh nghiệm tránh <strong>hiện tượng Runge</strong> trong slide Chương 2, cần tối thiểu bao nhiêu điểm dữ liệu nguyên $m$?</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0,
+    hint: 'Nhập số nguyên.',
+    solution: `<p>Từ điều kiện $d < 2\\sqrt{m}$ (dấu nhỏ hơn ngặt): $${d} < 2\\sqrt{m} \\iff m > ${(d / 2) ** 2}$, nên số điểm nguyên nhỏ nhất là $m = ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh3NaiveBayesPosterior(id) {
+  const nA = pick([8, 10, 12]);
+  const nB = pick([10, 12, 14]);
+  const a1 = randInt(2, nA - 2);
+  const a2 = pick([0, 1, 2]);
+  const b1 = randInt(2, nB - 2);
+  const b2 = randInt(1, 4);
+  const m1 = 2;
+  const m2 = 3;
+  const sA = (nA / (nA + nB)) * ((a1 + 1) / (nA + m1)) * ((a2 + 1) / (nA + m2));
+  const sB = (nB / (nA + nB)) * ((b1 + 1) / (nB + m1)) * ((b2 + 1) / (nB + m2));
+  const ans = roundTo(sA / (sA + sB), 4);
+  return {
+    id,
+    chapter: 3,
+    difficulty: 'hardcore',
+    tag: 'Ch.3: Xác suất hậu nghiệm Naive Bayes (Laplace)',
+    type: 'numerical',
+    prompt: `<p>Tập huấn luyện có $${nA + nB}$ mẫu gồm $${nA}$ mẫu lớp $A$ và $${nB}$ mẫu lớp $B$, với $2$ đặc trưng rời rạc $X_1$ ($2$ mức: Cao, Thấp) và $X_2$ ($3$ mức: Đỏ, Xanh, Vàng). Trong lớp $A$ có $${a1}$ mẫu $X_1=\\text{Cao}$ và $${a2}$ mẫu $X_2=\\text{Đỏ}$. Trong lớp $B$ có $${b1}$ mẫu $X_1=\\text{Cao}$ và $${b2}$ mẫu $X_2=\\text{Đỏ}$.</p><p>Áp dụng <strong>Naive Bayes</strong> kèm <strong>làm mượt Laplace</strong> ($\\alpha = 1$), tính xác suất hậu nghiệm cho lớp $A$ tại quan sát $(X_1=\\text{Cao}, X_2=\\text{Đỏ})$.</p>`,
+    answer: ans,
+    answerDisplay: ans.toFixed(4),
+    tolerance: 0.002,
+    hint: 'Làm tròn 4 chữ số thập phân.',
+    solution: `<p>Điểm chưa chuẩn hóa lớp $A$: $\\frac{${nA}}{${nA + nB}} \\cdot \\frac{${a1 + 1}}{${nA + m1}} \\cdot \\frac{${a2 + 1}}{${nA + m2}} \\approx ${roundTo(sA, 6)}$. Lớp $B$: $\\frac{${nB}}{${nA + nB}} \\cdot \\frac{${b1 + 1}}{${nB + m1}} \\cdot \\frac{${b2 + 1}}{${nB + m2}} \\approx ${roundTo(sB, 6)}$. Chuẩn hóa Bayes cho kết quả $\\approx ${ans.toFixed(4)}$.</p>`
+  };
+}
+
+function genHardcoreCh3QdaVsLdaOrPooled(id) {
+  if (Math.random() < 0.5) {
+    const g = randInt(3, 5);
+    const p = randInt(3, 6);
+    const diff = (g - 1) * ((p * (p + 1)) / 2);
+    return {
+      id,
+      chapter: 3,
+      difficulty: 'hardcore',
+      tag: 'Ch.3: Chênh lệch số tham số QDA so với LDA',
+      type: 'numerical',
+      prompt: `<p>Bài toán phân loại $g = ${g}$ lớp trên không gian $p = ${p}$ chiều. Nếu chuyển từ mô hình <strong>LDA</strong> sang mô hình <strong>QDA</strong>, tổng số tham số độc lập toàn mô hình tăng thêm bao nhiêu?</p>`,
+      answer: diff,
+      answerDisplay: String(diff),
+      tolerance: 0,
+      hint: 'Nhập số nguyên.',
+      solution: `<p>Chênh lệch đến từ $(g - 1) = ${g - 1}$ ma trận hiệp phương sai đối xứng kích thước $${p} \\times ${p}$, tức $${g - 1} \\times ${(p * (p + 1)) / 2} = ${diff}$ tham số.</p>`
+    };
+  }
+  const m1 = randInt(3, 7);
+  const s1 = pick([1, 2, 3]);
+  const m2 = randInt(10, 15);
+  const s2 = pick([1, 2, 3]);
+  const c1 = [m1 - s1, m1, m1 + s1];
+  const c2 = [m2 - s2, m2, m2 + s2];
+  const sse = 2 * s1 * s1 + 2 * s2 * s2;
+  const ans = roundTo(sse / 4, 4);
+  return {
+    id,
+    chapter: 3,
+    difficulty: 'hardcore',
+    tag: 'Ch.3: Phương sai chung không chệch của LDA 1D',
+    type: 'numerical',
+    prompt: `<p>Trong mô hình <strong>LDA 1 chiều</strong> với $2$ lớp: lớp $1$ có $3$ quan sát $\\{${c1.join(', ')}\\}$ và lớp $2$ có $3$ quan sát $\\{${c2.join(', ')}\\}$.</p><p>Tính ước lượng phương sai dùng chung không chệch $\\hat{\\sigma}^2$ của mô hình LDA trên $6$ mẫu này.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.01,
+    hint: 'Nhập số thập phân.',
+    solution: `<p>Tổng bình phương độ lệch trong hai lớp là $${2 * s1 * s1} + ${2 * s2 * s2} = ${sse}$. Chia cho bậc tự do $n - g = 6 - 2 = 4$ thu được $\\hat{\\sigma}^2 = ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh4F1OrCostThreshold(id) {
+  if (Math.random() < 0.5) {
+    const nPos = pick([20, 25, 40, 50]);
+    const nNeg = pick([60, 75, 80, 100]);
+    const tpr = pick([0.6, 0.7, 0.8, 0.9]);
+    const fpr = pick([0.1, 0.2, 0.25]);
+    const tp = Math.round(nPos * tpr);
+    const fn = nPos - tp;
+    const fp = Math.round(nNeg * fpr);
+    const f1 = roundTo((2 * tp) / (2 * tp + fp + fn), 4);
+    return {
+      id,
+      chapter: 4,
+      difficulty: 'hardcore',
+      tag: 'Ch.4: Khôi phục Ma trận nhầm lẫn và tính F1',
+      type: 'numerical',
+      prompt: `<p>Trên tập kiểm thử gồm $${nPos}$ mẫu Dương và $${nNeg}$ mẫu Âm, bộ phân loại đạt <strong>độ nhạy (TPR)</strong> bằng $${tpr}$ và <strong>tỷ lệ dương tính giả (FPR)</strong> bằng $${fpr}$.</p><p>Tính chỉ số <strong>$F_1$-score</strong> của mô hình.</p>`,
+      answer: f1,
+      answerDisplay: f1.toFixed(4),
+      tolerance: 0.002,
+      hint: 'Làm tròn 4 chữ số thập phân.',
+      solution: `<p>Ta có $TP = ${tp}, FN = ${fn}, FP = ${fp}$. Suy ra $F_1 = \\frac{2(${tp})}{2(${tp}) + ${fp} + ${fn}} \\approx ${f1.toFixed(4)}$.</p>`
+    };
+  }
+  const cFp = pick([50, 100, 150, 200]);
+  const cFn = cFp * pick([3, 4, 7, 9]);
+  const ans = roundTo(cFp / (cFp + cFn), 4);
+  return {
+    id,
+    chapter: 4,
+    difficulty: 'hardcore',
+    tag: 'Ch.4: Ngưỡng xác suất tối ưu theo chi phí bất đối xứng',
+    type: 'numerical',
+    prompt: `<p>Bài toán phân loại nhị phân có <strong>chi phí bất đối xứng</strong>: dự đoán đúng tốn $0$ EUR; báo động giả ($FP$) tốn $${cFp}$ EUR; bỏ sót ca Dương ($FN$) tốn $${cFn}$ EUR.</p><p>Tính <strong>ngưỡng xác suất tối ưu</strong> để bắt đầu dự đoán lớp Dương theo nguyên tắc tối thiểu hóa chi phí kỳ vọng.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.001,
+    hint: 'Làm tròn tối đa 4 chữ số thập phân.',
+    solution: `<p>Cân bằng chi phí kỳ vọng: $${cFp}(1 - t^*) = ${cFn} t^* \\implies t^* = \\frac{${cFp}}{${cFp + cFn}} = ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh4AucTiesOrPAUC(id) {
+  if (Math.random() < 0.5) {
+    const tie = pick([0.55, 0.6, 0.65]);
+    const pos = [roundTo(tie + 0.25, 2), tie, roundTo(tie - 0.2, 2)];
+    const neg = [roundTo(tie + 0.15, 2), tie, roundTo(tie - 0.3, 2)];
+    let wins = 0;
+    for (const p of pos) {
+      for (const n of neg) {
+        if (p > n) wins += 1;
+        else if (p === n) wins += 0.5;
+      }
+    }
+    const ans = roundTo(wins / 9, 4);
+    return {
+      id,
+      chapter: 4,
+      difficulty: 'hardcore',
+      tag: 'Ch.4: Tính AUC có điểm trùng nhau (Ties)',
+      type: 'numerical',
+      prompt: `<p>Một mô hình chấm điểm cho $3$ mẫu Dương tính lần lượt là $(${pos.join(', ')})$ và $3$ mẫu Âm tính lần lượt là $(${neg.join(', ')})$.</p><p>Tính giá trị <strong>AUC</strong> của mô hình trên $6$ mẫu kiểm thử này.</p>`,
+      answer: ans,
+      answerDisplay: ans.toFixed(4),
+      tolerance: 0.002,
+      hint: 'Làm tròn 4 chữ số thập phân.',
+      solution: `<p>Trong $9$ cặp (Dương, Âm), đếm cặp thắng $= 1$ và cặp hòa $= 0.5$ cho tổng điểm $${wins}$. Suy ra $\\text{AUC} = ${wins}/9 \\approx ${ans.toFixed(4)}$.</p>`
+    };
+  }
+  const e = pick([0.2, 0.4]);
+  const pMin = roundTo(0.5 * e * e, 4);
+  const pMax = e;
+  const frac = pick([0.25, 0.5, 0.75]);
+  const pVal = roundTo(pMin + frac * (pMax - pMin), 4);
+  const ans = roundTo(0.5 * (1 + frac), 4);
+  return {
+    id,
+    chapter: 4,
+    difficulty: 'hardcore',
+    tag: 'Ch.4: Chuẩn hóa pAUC trên vùng FPR giới hạn',
+    type: 'numerical',
+    prompt: `<p>Trên vùng $\\text{FPR} \\in [0, ${e}]$, đường cong ROC của mô hình đạt diện tích $\\text{pAUC} = ${pVal}$.</p><p>Tính giá trị <strong>pAUC hiệu chỉnh</strong> trên thang chuẩn hóa $[0.5, 1]$.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.001,
+    hint: 'Làm tròn tối đa 4 chữ số thập phân.',
+    solution: `<p>Với $e = ${e}$, tự tính được $\\text{pAUC}_{\\min} = \\frac{1}{2}e^2 = ${pMin}$ và $\\text{pAUC}_{\\max} = e = ${pMax}$. Chuẩn hóa cho $\\text{pAUC}_{\\text{corrected}} = \\frac{1}{2}(1 + ${frac}) = ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh5FullGower(id) {
+  const minAge = pick([20, 25, 30]);
+  const rangeAge = pick([40, 50]);
+  const maxAge = minAge + rangeAge;
+  const age2 = minAge + pick([10, 20, 30]);
+  const age4 = minAge + 15;
+  const sameBlood = Math.random() < 0.4;
+  const b2 = sameBlood ? 'A' : 'B';
+  const dNom = sameBlood ? 0 : 1;
+  const dNum = Math.abs(minAge - age2) / rangeAge;
+  const ans = roundTo((dNom + dNum) / 2, 4);
+  return {
+    id,
+    chapter: 5,
+    difficulty: 'hardcore',
+    tag: 'Ch.5: Khoảng cách Gower (NA & nhị phân bất đối xứng)',
+    type: 'numerical',
+    prompt: `<p>Cho bảng $4$ bệnh nhân gồm $4$ đặc trưng: <em>Triệu chứng hiếm</em> (nhị phân bất đối xứng, $1$ là có), <em>Nhóm máu</em> (định danh), <em>Tuổi</em> (số) và <em>Huyết áp</em> (số):</p><ul><li>$x^{(1)} = (0, A, ${minAge}, 110)$</li><li>$x^{(2)} = (0, ${b2}, ${age2}, \\text{NA})$</li><li>$x^{(3)} = (1, A, ${maxAge}, 150)$</li><li>$x^{(4)} = (0, O, ${age4}, 130)$</li></ul><p>Tính <strong>khoảng cách Gower</strong> giữa $x^{(1)}$ và $x^{(2)}$.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.001,
+    hint: 'Làm tròn tối đa 4 chữ số thập phân.',
+    solution: `<p>Cột 1 (nhị phân bất đối xứng cùng $0$) và cột 4 (NA) có $\\delta = 0$. Cột 2 cho $d_2 = ${dNom}$. Cột 3 có khoảng biến thiên toàn bảng là $${rangeAge}$ nên $d_3 = ${roundTo(dNum, 4)}$. Suy ra $d_{\\text{gower}} = (${dNom} + ${roundTo(dNum, 4)})/2 = ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh5WeightedKNNFromCoords(id) {
+  const yA = randInt(8, 16);
+  const yB = yA + pick([6, 9, 12]);
+  const yC = randInt(25, 40);
+  const yD = randInt(40, 60);
+  // Query at (2, 1): A=(1,1) d=1; B=(4,1) d=2; C=(2,5) d=4; D=(6,6) d=9
+  const wA = 1;
+  const wB = 0.5;
+  const ans = roundTo((wA * yA + wB * yB) / (wA + wB), 4);
+  return {
+    id,
+    chapter: 5,
+    difficulty: 'hardcore',
+    tag: 'Ch.5: k-NN hồi quy trọng số từ bảng tọa độ',
+    type: 'numerical',
+    prompt: `<p>Cho $4$ điểm huấn luyện trên mặt phẳng $2$D kèm nhãn hồi quy: $A = (1, 1), y = ${yA}$; $B = (4, 1), y = ${yB}$; $C = (2, 5), y = ${yC}$; $D = (6, 6), y = ${yD}$.</p><p>Dùng <strong>khoảng cách Manhattan</strong> với $k = 2$ và <strong>trọng số nghịch đảo khoảng cách</strong> để dự đoán giá trị hồi quy tại $x = (2, 1)$.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.01,
+    hint: 'Làm tròn tối đa 2 chữ số thập phân.',
+    solution: `<p>Khoảng cách Manhattan tới $(2, 1)$: $d(A) = 1$, $d(B) = 2$, $d(C) = 4$, $d(D) = 9$. Hai láng giềng gần nhất là $A$ ($w = 1$) và $B$ ($w = 0.5$). Dự đoán: $\\frac{1(${yA}) + 0.5(${yB})}{1.5} = ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh6GiniGainCompare(id) {
+  const lPos = pick([3, 4]);
+  const lNeg = 5 - lPos;
+  const rPos = 5 - lPos;
+  const rNeg = 5 - rPos;
+  const gParent = 0.5;
+  const gChild = 2 * (lPos / 5) * (lNeg / 5);
+  const gain1 = gParent - gChild;
+
+  const s2LeftPos = 5;
+  const s2LeftNeg = pick([2, 3]);
+  const s2LeftTotal = s2LeftPos + s2LeftNeg;
+  const s2RightNeg = 10 - s2LeftTotal;
+  const g2Left = 2 * (s2LeftPos / s2LeftTotal) * (s2LeftNeg / s2LeftTotal);
+  const gain2 = gParent - (s2LeftTotal / 10) * g2Left;
+  const bestGain = roundTo(Math.max(gain1, gain2), 4);
+  return {
+    id,
+    chapter: 6,
+    difficulty: 'hardcore',
+    tag: 'Ch.6: So sánh 2 phép chia theo độ giảm Gini',
+    type: 'numerical',
+    prompt: `<p>Nút cha có $10$ mẫu ($5$ Dương, $5$ Âm). Xét $2$ phép chia ứng viên:</p><ul><li>$S_1$: trái ($${lPos}$ Dương, $${lNeg}$ Âm), phải ($${rPos}$ Dương, $${rNeg}$ Âm).</li><li>$S_2$: trái ($${s2LeftPos}$ Dương, $${s2LeftNeg}$ Âm), phải ($0$ Dương, $${s2RightNeg}$ Âm).</li></ul><p>Tính <strong>mức giảm độ vẩn đục Gini</strong> của phép chia tốt hơn.</p>`,
+    answer: bestGain,
+    answerDisplay: bestGain.toFixed(4),
+    tolerance: 0.002,
+    hint: 'Làm tròn 4 chữ số thập phân.',
+    solution: `<p>Gini nút cha $= 0.5$. Ta có $\\Delta I_G(S_1) = ${roundTo(gain1, 4)}$ và $\\Delta I_G(S_2) = ${roundTo(gain2, 4)}$. Mức giảm lớn hơn là $${bestGain.toFixed(4)}$.</p>`
+  };
+}
+
+function genHardcoreCh6CcpChainOrCatSplits(id) {
+  if (Math.random() < 0.5) {
+    const r0 = randInt(6, 12);
+    const a1 = pick([2, 3]);
+    const a2 = a1 + pick([2, 3]);
+    // T0: 5 leaves, T1: 3 leaves, T2: 1 leaf
+    const r1 = r0 + 2 * a1;
+    const r2 = r1 + 2 * a2;
+    return {
+      id,
+      chapter: 6,
+      difficulty: 'hardcore',
+      tag: 'Ch.6: Ngưỡng phạt CCP qua chuỗi 3 cây con',
+      type: 'numerical',
+      prompt: `<p>Trong hậu cắt tỉa <strong>CCP</strong>, cây đầy đủ $\\mathcal{T}_0$ có $5$ lá ($\\text{SSE} = ${r0}$), cây trung gian $\\mathcal{T}_1$ có $3$ lá ($\\text{SSE} = ${r1}$), và cây gốc $\\mathcal{T}_2$ có $1$ lá ($\\text{SSE} = ${r2}$).</p><p>Tìm giá trị hệ số phạt $\\alpha$ <strong>nhỏ nhất</strong> để cây gốc $\\mathcal{T}_2$ tối ưu hơn hoặc bằng cả $\\mathcal{T}_0$ lẫn $\\mathcal{T}_1$.</p>`,
+      answer: a2,
+      answerDisplay: String(a2),
+      tolerance: 0.01,
+      hint: 'Nhập giá trị số.',
+      solution: `<p>So với $\\mathcal{T}_0$ cần $\\alpha \\ge ${(r2 - r0) / 4}$. So với $\\mathcal{T}_1$ cần $\\alpha \\ge ${(r2 - r1) / 2} = ${a2}$. Vậy giá trị nhỏ nhất là $\\alpha = ${a2}$.</p>`
+    };
+  }
+  const m = randInt(5, 8);
+  const ans = Math.pow(2, m - 1) - 1 - (m - 1);
+  return {
+    id,
+    chapter: 6,
+    difficulty: 'hardcore',
+    tag: 'Ch.6: Tiết kiệm phép chia biến phân loại CART',
+    type: 'numerical',
+    prompt: `<p>Trong cây hồi quy CART ($L_2$), xét biến phân loại có $m = ${m}$ mức. Nếu dùng <strong>lối tắt sắp xếp theo trung bình nhãn</strong> thay cho duyệt vét cạn mọi phân hoạch nhị phân, số phép chia phải kiểm tra giảm đi bao nhiêu?</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0,
+    hint: 'Nhập số nguyên.',
+    solution: `<p>Duyệt vét cạn cần $2^{${m - 1}} - 1 = ${Math.pow(2, m - 1) - 1}$; lối tắt chỉ cần $${m - 1}$. Số phép chia giảm được là $${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh7OobMseMulti(id) {
+  const y1 = 10;
+  const y2 = 20;
+  const y3 = 15;
+  const e1 = pick([-2, -1, 1, 2]);
+  const e2 = pick([-2, -1, 1, 2]);
+  const e3 = pick([-3, -2, 2, 3]);
+  const p1a = y1 + e1 - 2;
+  const p1b = y1 + e1 + 2;
+  const p2a = y2 + e2 - 3;
+  const p2b = y2 + e2 + 3;
+  const p3a = y3 + e3 - 1;
+  const p3b = y3 + e3 + 1;
+  const ans = roundTo((e1 * e1 + e2 * e2 + e3 * e3) / 3, 4);
+  return {
+    id,
+    chapter: 7,
+    difficulty: 'hardcore',
+    tag: 'Ch.7: Tính sai số OOB (MSE) cho tập nhiều mẫu',
+    type: 'numerical',
+    prompt: `<p>Một <strong>Random Forest hồi quy</strong> gồm $4$ cây đánh giá trên $3$ mẫu có nhãn thực $y^{(1)}=${y1}, y^{(2)}=${y2}, y^{(3)}=${y3}$:</p><ul><li>Mẫu 1: Cây 1 (trong túi): $${y1 + 5}$; Cây 2 (OOB): $${p1a}$; Cây 3 (OOB): $${p1b}$; Cây 4 (trong túi): $${y1 - 4}$.</li><li>Mẫu 2: Cây 1 (OOB): $${p2a}$; Cây 2 (trong túi): $${y2 + 6}$; Cây 3 (OOB): $${p2b}$; Cây 4 (trong túi): $${y2 - 5}$.</li><li>Mẫu 3: Cây 1 (OOB): $${p3a}$; Cây 2 (OOB): $${p3b}$; Cây 3 (trong túi): $${y3 + 4}$; Cây 4 (trong túi): $${y3 - 4}$.</li></ul><p>Tính ước lượng <strong>sai số OOB theo thước đo MSE</strong> trên $3$ mẫu trên.</p>`,
+    answer: ans,
+    answerDisplay: String(ans),
+    tolerance: 0.002,
+    hint: 'Làm tròn 4 chữ số thập phân nếu cần.',
+    solution: `<p>Dự đoán OOB lần lượt là $${y1 + e1}$, $${y2 + e2}$, $${y3 + e3}$ với sai số bình phương là $${e1 * e1}, ${e2 * e2}, ${e3 * e3}$. Suy ra $\\text{MSE}_{\\text{OOB}} = (${e1 * e1 + e2 * e2 + e3 * e3})/3 \\approx ${ans}$.</p>`
+  };
+}
+
+function genHardcoreCh7InverseRhoOrFiniteOob(id) {
+  if (Math.random() < 0.5) {
+    const M = pick([10, 20]);
+    const sigma2 = pick([10, 20, 40]);
+    const rho = pick([0.2, 0.25, 0.3, 0.4]);
+    const targetVar = roundTo(rho * sigma2 + ((1 - rho) / M) * sigma2, 4);
+    return {
+      id,
+      chapter: 7,
+      difficulty: 'hardcore',
+      tag: 'Ch.7: Giải ngược hệ số tương quan ρ của Random Forest',
+      type: 'numerical',
+      prompt: `<p>Một Random Forest gồm $M = ${M}$ cây, mỗi cây có phương sai $\\sigma^2 = ${sigma2}$. Biết phương sai của cả tổ hợp bằng $${targetVar}$.</p><p>Tính <strong>hệ số tương quan cặp $\\rho$</strong> giữa hai cây trong rừng.</p>`,
+      answer: rho,
+      answerDisplay: String(rho),
+      tolerance: 0.002,
+      hint: 'Nhập số thập phân.',
+      solution: `<p>Giải phương trình $\\rho(${sigma2}) + \\frac{1 - \\rho}{${M}}(${sigma2}) = ${targetVar}$ thu được $\\rho = ${rho}$.</p>`
+    };
+  }
+  const n = pick([4, 5, 6, 8]);
+  const ans = roundTo(Math.pow(1 - 1 / n, n), 4);
+  return {
+    id,
+    chapter: 7,
+    difficulty: 'hardcore',
+    tag: 'Ch.7: Xác suất OOB chính xác trên tập nhỏ',
+    type: 'numerical',
+    prompt: `<p>Một tập dữ liệu nhỏ gồm $n = ${n}$ mẫu. Ta rút một mẫu <strong>bootstrap</strong> có hoàn lại kích thước $n = ${n}$ để huấn luyện một cây quyết định.</p><p>Tính xác suất chính xác để một quan sát cố định rơi vào tập <strong>OOB</strong> của cây này.</p>`,
+    answer: ans,
+    answerDisplay: ans.toFixed(4),
+    tolerance: 0.001,
+    hint: 'Làm tròn 4 chữ số thập phân.',
+    solution: `<p>Xác suất chính xác: $(1 - 1/${n})^{${n}} \\approx ${ans.toFixed(4)}$.</p>`
+  };
+}
+
+function genHardcoreCh8ForwardBackpropUpdate(id) {
+  const x1 = pick([1, 2]);
+  const x2 = pick([-2, -1]);
+  const w11 = pick([1, 2]);
+  const w21 = pick([-2, -1]);
+  const w12 = pick([-2, -1]);
+  const w22 = pick([2, 3]);
+  const b1 = 1;
+  const b2 = 0;
+  const z1In = w11 * x1 + w21 * x2 + b1; // guaranteed > 0
+  const z2In = w12 * x1 + w22 * x2 + b2; // guaranteed < 0
+  const z1Out = Math.max(0, z1In);
+  const z2Out = Math.max(0, z2In);
+  const u1 = pick([2, -2]);
+  const u2 = pick([1, -1]);
+  const c = randInt(-2, 3);
+  const fx = u1 * z1Out + u2 * z2Out + c;
+  const y = fx + pick([-3, -2, 2, 3]);
+  const alpha = 0.1;
+  const gradW11 = (fx - y) * u1 * (z1In > 0 ? 1 : 0) * x1;
+  const w11New = roundTo(w11 - alpha * gradW11, 2);
+  return {
+    id,
+    chapter: 8,
+    difficulty: 'hardcore',
+    tag: 'Ch.8: Forward + Backprop + Cập nhật trọng số MLP',
+    type: 'numerical',
+    prompt: `<p>Mạng <strong>MLP hồi quy</strong> gồm $1$ tầng ẩn ($2$ nơ-ron <strong>ReLU</strong>) và tầng ra tuyến tính, tối ưu theo <strong>mất mát bình phương hệ số $1/2$</strong>. Cho $x = (${x1}, ${x2})^\\top$, nhãn thực $y = ${y}$, ma trận trọng số $W = \\begin{pmatrix} ${w11} & ${w12} \\\\ ${w21} & ${w22} \\end{pmatrix}$ (mỗi cột là $1$ nơ-ron ẩn), bias ẩn $b = (${b1}, ${b2})^\\top$, trọng số ra $u = (${u1}, ${u2})^\\top$ và bias ra $c = ${c}$.</p><p>Tính giá trị mới của trọng số $W_{11}$ sau $1$ bước cập nhật <strong>Lan truyền ngược kèm Hạ gradient</strong> với tốc độ học $\\alpha = ${alpha}$.</p>`,
+    answer: w11New,
+    answerDisplay: String(w11New),
+    tolerance: 0.01,
+    hint: 'Nhập số thập phân.',
+    solution: `<ol><li>Lan truyền thuận: $z_{1,\\text{in}} = ${z1In} \\implies z_{1,\\text{out}} = ${z1Out}$; $z_{2,\\text{in}} = ${z2In} \\implies z_{2,\\text{out}} = ${z2Out}$; $f(x) = ${fx}$.</li><li>Gradient: $\\frac{\\partial L}{\\partial W_{11}} = (${fx} - ${y})(${u1})(${z1In > 0 ? 1 : 0})(${x1}) = ${gradW11}$.</li><li>Cập nhật: $W_{11}^{[1]} = ${w11} - ${alpha}(${gradW11}) = ${w11New}$.</li></ol>`
+  };
+}
+
+function genHardcoreCh8DeepParamsOrInverseHidden(id) {
+  if (Math.random() < 0.5) {
+    const nNum = randInt(4, 7);
+    const kCat = randInt(3, 6);
+    const p = nNum + (kCat - 1);
+    const h1 = randInt(6, 10);
+    const h2 = randInt(4, 8);
+    const g = randInt(3, 5);
+    const ans = p * h1 + h1 + h1 * h2 + h2 + h2 * g + g;
+    return {
+      id,
+      chapter: 8,
+      difficulty: 'hardcore',
+      tag: 'Ch.8: Tham số MLP 2 tầng ẩn sau Dummy encoding',
+      type: 'numerical',
+      prompt: `<p>Bài toán phân loại $${g}$ lớp có dữ liệu đầu vào gồm $${nNum}$ đặc trưng số và $1$ biến phân loại $${kCat}$ mức đã mã hóa <strong>Dummy encoding</strong>. Mạng MLP kết nối đầy đủ có $2$ tầng ẩn gồm $${h1}$ và $${h2}$ nơ-ron, tầng ra Softmax (mọi nơ-ron ẩn và ra đều có bias).</p><p>Tính tổng số tham số học được của toàn bộ mạng.</p>`,
+      answer: ans,
+      answerDisplay: String(ans),
+      tolerance: 0,
+      hint: 'Nhập số nguyên.',
+      solution: `<p>Số chiều vào $p = ${nNum} + (${kCat}-1) = ${p}$. Tổng tham số: $(${p}\\times${h1}+${h1}) + (${h1}\\times${h2}+${h2}) + (${h2}\\times${g}+${g}) = ${ans}$.</p>`
+    };
+  }
+  const p = randInt(5, 10);
+  const g = randInt(2, 5);
+  const m = randInt(6, 14);
+  const totalParams = (p + 1 + g) * m + g;
+  return {
+    id,
+    chapter: 8,
+    difficulty: 'hardcore',
+    tag: 'Ch.8: Tính ngược số nơ-ron tầng ẩn MLP',
+    type: 'numerical',
+    prompt: `<p>Một mạng MLP kết nối đầy đủ có $1$ tầng ẩn, nhận $p = ${p}$ đầu vào và có $g = ${g}$ nơ-ron đầu ra (mọi nơ-ron tầng ẩn và tầng ra đều có bias). Biết tổng số tham số học được của cả mạng bằng $${totalParams}$.</p><p>Hỏi tầng ẩn có bao nhiêu nơ-ron?</p>`,
+    answer: m,
+    answerDisplay: String(m),
+    tolerance: 0,
+    hint: 'Nhập số nguyên.',
+    solution: `<p>Giải phương trình $(${p} + 1 + ${g})m + ${g} = ${totalParams} \\implies m = ${m}$ nơ-ron.</p>`
+  };
+}
+
 const BASIC_POOL = [
   genBasicCh1Encoding,
   genBasicCh1GD,
@@ -750,9 +1305,30 @@ const HARD_POOL = [
   genBasicCh5Gower
 ];
 
+const HARDCORE_POOL = [
+  genHardcoreCh1PolyDummyMatrix,
+  genHardcoreCh1GD2DTwoStep,
+  genHardcoreCh2OlsFromTable,
+  genHardcoreCh2L1OrRunge,
+  genHardcoreCh3NaiveBayesPosterior,
+  genHardcoreCh3QdaVsLdaOrPooled,
+  genHardcoreCh4F1OrCostThreshold,
+  genHardcoreCh4AucTiesOrPAUC,
+  genHardcoreCh5FullGower,
+  genHardcoreCh5WeightedKNNFromCoords,
+  genHardcoreCh6GiniGainCompare,
+  genHardcoreCh6CcpChainOrCatSplits,
+  genHardcoreCh7OobMseMulti,
+  genHardcoreCh7InverseRhoOrFiniteOob,
+  genHardcoreCh8ForwardBackpropUpdate,
+  genHardcoreCh8DeepParamsOrInverseHidden
+];
+
 export function generateParametricExam(options = {}) {
-  const count = [10, 15, 20].includes(Number(options.count)) ? Number(options.count) : 10;
-  const difficulty = ['basic', 'hard', 'mixed'].includes(options.difficulty) ? options.difficulty : 'mixed';
+  const count = [10, 15, 20, 25].includes(Number(options.count)) ? Number(options.count) : 15;
+  const difficulty = ['basic', 'hard', 'mixed', 'hardcore'].includes(options.difficulty)
+    ? options.difficulty
+    : 'mixed';
   const mix = ['numerical', 'mixed'].includes(options.mix) ? options.mix : 'numerical';
 
   const stamp = Date.now().toString(36);
@@ -763,12 +1339,19 @@ export function generateParametricExam(options = {}) {
 
   const generators = [];
   if (difficulty === 'basic') {
+    const bShuffled = shuffle(BASIC_POOL);
     for (let i = 0; i < numCount; i++) {
-      generators.push(BASIC_POOL[i % BASIC_POOL.length]);
+      generators.push(bShuffled[i % bShuffled.length]);
     }
   } else if (difficulty === 'hard') {
+    const hShuffled = shuffle(HARD_POOL);
     for (let i = 0; i < numCount; i++) {
-      generators.push(HARD_POOL[i % HARD_POOL.length]);
+      generators.push(hShuffled[i % hShuffled.length]);
+    }
+  } else if (difficulty === 'hardcore') {
+    const hcShuffled = shuffle(HARDCORE_POOL);
+    for (let i = 0; i < numCount; i++) {
+      generators.push(hcShuffled[i % hcShuffled.length]);
     }
   } else {
     const basicHalf = Math.ceil(numCount / 2);
@@ -780,25 +1363,38 @@ export function generateParametricExam(options = {}) {
   }
 
   const numericalQs = generators.map((fn, idx) => fn(`${seedTag}-n${idx + 1}`));
-  const mcqQs = mcqCount > 0 ? shuffle(CONCEPTUAL_QUESTIONS).slice(0, mcqCount).map((q, idx) => ({
-    ...q,
-    id: `${seedTag}-m${idx + 1}`
-  })) : [];
+  const mcqPool = difficulty === 'hardcore' ? HARD_CONCEPTUAL_QUESTIONS : CONCEPTUAL_QUESTIONS;
+  const mcqQs =
+    mcqCount > 0
+      ? shuffle(mcqPool)
+          .slice(0, mcqCount)
+          .map((q, idx) => ({
+            ...q,
+            id: `${seedTag}-m${idx + 1}`
+          }))
+      : [];
 
   const allQuestions = [...numericalQs, ...mcqQs].sort((a, b) => a.chapter - b.chapter);
 
-  const diffLabel = difficulty === 'basic' ? 'Cơ bản' : difficulty === 'hard' ? 'Nâng cao' : 'Hỗn hợp';
+  const diffLabel =
+    difficulty === 'basic'
+      ? 'Cơ bản'
+      : difficulty === 'hard'
+      ? 'Nâng cao'
+      : difficulty === 'hardcore'
+      ? 'Thực chiến · Không CT'
+      : 'Hỗn hợp';
   const mixLabel = mix === 'mixed' ? `${numCount} điền số + ${mcqCount} trắc nghiệm` : `${numCount} câu điền số`;
 
   return {
     id: seedTag,
-    code: 'ĐỀ SINH TỰ ĐỘNG',
+    code: difficulty === 'hardcore' ? 'SINH ĐỀ · KHÔNG CT' : 'ĐỀ SINH TỰ ĐỘNG',
     level: diffLabel,
     levelKey: difficulty,
-    category: 'generated',
+    category: difficulty === 'hardcore' ? 'hardcore' : 'generated',
     title: `Đề sinh tự động #${stamp.slice(-4).toUpperCase()} (${count} câu · ${diffLabel})`,
-    description: `Gồm ${mixLabel} từ 8 chương slide, chấm quy đổi về thang điểm 10.`,
-    defaultMinutes: count >= 15 ? 60 : 45,
+    description: `Gồm ${mixLabel} từ 8 chương slide${difficulty === 'hardcore' ? ' (chỉ dùng keyword, không cho công thức)' : ''}, chấm quy đổi về thang điểm 10.`,
+    defaultMinutes: count >= 25 ? 90 : count >= 20 ? 75 : count >= 15 ? 60 : 45,
     questions: allQuestions
   };
 }

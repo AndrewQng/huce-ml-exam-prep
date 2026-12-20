@@ -1,5 +1,5 @@
 import { CHAPTERS } from '../data/chapters.js?v=20261220c';
-import { getAllDrillQuestions } from '../data/drill-bank.js?v=20261220e';
+import { getAllDrillQuestions } from '../data/drill-bank.js?v=20261221a';
 import { gradeQuestion } from '../utils/grading.js';
 import { loadProgress, recordDrillAttempt } from '../utils/storage.js';
 import { escapeHtml, renderMath } from '../utils/math.js';
@@ -7,6 +7,7 @@ import { escapeHtml, renderMath } from '../utils/math.js';
 const drillState = {
   chapter: 0,
   type: 'all',
+  level: 'all',
   status: 'all'
 };
 
@@ -21,6 +22,8 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
   const filtered = allQuestions.filter((q) => {
     if (drillState.chapter && q.chapter !== drillState.chapter) return false;
     if (drillState.type !== 'all' && q.type !== drillState.type) return false;
+    if (drillState.level === 'hardcore' && q.difficulty !== 'hardcore') return false;
+    if (drillState.level === 'standard' && q.difficulty === 'hardcore') return false;
     const prev = progress.drillHistory[q.id];
     if (drillState.status === 'todo' && prev?.isCorrect) return false;
     if (drillState.status === 'wrong' && (!prev || prev.isCorrect)) return false;
@@ -75,6 +78,13 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
           <option value="mcq" ${drillState.type === 'mcq' ? 'selected' : ''}>Trắc nghiệm lý thuyết</option>
         </select>
 
+        <label class="toolbar-label" for="drill-level-select">Mức độ:</label>
+        <select id="drill-level-select" class="field-select">
+          <option value="all" ${drillState.level === 'all' ? 'selected' : ''}>Tất cả mức độ</option>
+          <option value="hardcore" ${drillState.level === 'hardcore' ? 'selected' : ''}>Thực chiến · Không công thức</option>
+          <option value="standard" ${drillState.level === 'standard' ? 'selected' : ''}>Chuẩn &amp; Ôn tập</option>
+        </select>
+
         <label class="toolbar-label" for="drill-status-select">Trạng thái:</label>
         <select id="drill-status-select" class="field-select">
           <option value="all" ${drillState.status === 'all' ? 'selected' : ''}>Tất cả</option>
@@ -106,6 +116,12 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
 
   root.querySelector('#drill-type-select').addEventListener('change', (e) => {
     drillState.type = e.target.value;
+    renderDrill(root, drillState.chapter, navigate, onProgressChange);
+    renderMath(root);
+  });
+
+  root.querySelector('#drill-level-select').addEventListener('change', (e) => {
+    drillState.level = e.target.value;
     renderDrill(root, drillState.chapter, navigate, onProgressChange);
     renderMath(root);
   });
@@ -256,6 +272,7 @@ function renderDrillCard(q, index, prevRecord) {
           <span class="question-number">Câu ${index}</span>
           <span class="tag tag-accent">${escapeHtml(q.tag)}</span>
           <span class="tag">${typeLabel}</span>
+          ${q.difficulty === 'hardcore' ? '<span class="tag tag-hardcore">Không CT</span>' : ''}
           <span class="tag">${escapeHtml(q.sourceLabel || '')}</span>
         </div>
         <div>${statusTag}</div>

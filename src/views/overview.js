@@ -1,6 +1,6 @@
 import { CHAPTERS } from '../data/chapters.js?v=20261220c';
-import { getAllDrillQuestions } from '../data/drill-bank.js?v=20261220e';
-import { MOCK_EXAMS } from '../data/mock-exams.js';
+import { getAllDrillQuestions } from '../data/drill-bank.js?v=20261221a';
+import { MOCK_EXAMS } from '../data/mock-exams.js?v=20261221a';
 import { loadProgress } from '../utils/storage.js';
 import { escapeHtml, formatDuration } from '../utils/math.js';
 

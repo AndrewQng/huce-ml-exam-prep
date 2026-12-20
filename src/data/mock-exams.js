@@ -1,13 +1,16 @@
+import { HARD_MOCK_EXAMS } from './hard-bank.js?v=20261221a';
+
 /**
- * 5 Tiered Mock Exams (100% slide content, scale-10 grading like HUCE LMS):
+ * 8 Tiered Mock Exams (100% slide content, scale-10 grading like HUCE LMS):
  * - exam-huce-orig: Verbatim 10 numerical questions from HUCE LMS sample exam (Làm quen)
  * - exam-basic-1: 10 numerical questions covering all 8 chapters (Cơ bản)
  * - exam-mid-1: 15 numerical questions covering core slide calculations (Vận dụng)
  * - exam-hard-1: 15 multi-step numerical questions at real-exam depth (Nâng cao)
  * - exam-full-20: 20 questions (14 multi-step numerical + 6 deep slide MCQs) (Tổng lực)
+ * - exam-noformula-1..3: 3 Hardcore Keyword-Only exams (15, 20, 25 questions — ZERO formulas)
  */
 
-export const MOCK_EXAMS = [
+const STANDARD_MOCK_EXAMS = [
   {
     id: 'exam-huce-orig',
     code: 'ĐỀ GỐC HUCE',
@@ -1146,3 +1149,5 @@ export const MOCK_EXAMS = [
     ]
   }
 ];
+
+export const MOCK_EXAMS = [...STANDARD_MOCK_EXAMS, ...HARD_MOCK_EXAMS];

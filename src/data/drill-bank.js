@@ -1,5 +1,6 @@
-import { MOCK_EXAMS } from './mock-exams.js';
+import { MOCK_EXAMS } from './mock-exams.js?v=20261221a';
 import { EXTRA_CHAPTER_QUESTIONS } from './drill-extra.js?v=20261220e';
+import { HARD_EXTRA_QUESTIONS, HARD_MOCK_EXAMS } from './hard-bank.js?v=20261221a';
 
 /**
  * 32 Conceptual MCQ questions (4 per chapter across all 8 chapters).
@@ -583,9 +584,17 @@ export function getAllDrillQuestions() {
       }
     }
   }
+  const hardcoreExamMcqs = HARD_MOCK_EXAMS.flatMap((exam) =>
+    exam.questions
+      .filter((q) => q.type === 'mcq')
+      .map((q) => ({
+        ...q,
+        sourceLabel: exam.code
+      }))
+  );
   const conceptuals = CONCEPTUAL_QUESTIONS.map((q) => ({
     ...q,
     sourceLabel: 'Lý thuyết slide'
   }));
-  return [...EXTRA_CHAPTER_QUESTIONS, ...numericals, ...conceptuals];
+  return [...HARD_EXTRA_QUESTIONS, ...hardcoreExamMcqs, ...numericals, ...EXTRA_CHAPTER_QUESTIONS, ...conceptuals];
 }

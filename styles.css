@@ -541,6 +541,34 @@ code {
   color: var(--warn-text);
 }
 
+.tag-hardcore {
+  background-color: #f3e8ff;
+  border-color: #c084fc;
+  color: #6b21a8;
+}
+
+html[data-theme="dark"] .tag-hardcore {
+  background-color: #2e1065;
+  border-color: #7e22ce;
+  color: #e9d5ff;
+}
+
+.toolbar-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toolbar-check input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
 .field-input,
 .field-select {
   padding: 8px 12px;

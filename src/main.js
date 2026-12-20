@@ -1,12 +1,12 @@
 import { CHAPTERS } from './data/chapters.js?v=20261220c';
-import { getAllDrillQuestions } from './data/drill-bank.js?v=20261220e';
+import { getAllDrillQuestions } from './data/drill-bank.js?v=20261221a';
 import { loadProgress, resetAllProgress } from './utils/storage.js';
 import { renderMath } from './utils/math.js';
-import { renderOverview } from './views/overview.js?v=20261220e';
+import { renderOverview } from './views/overview.js?v=20261221a';
 import { renderNotes } from './views/notes.js?v=20261220d';
 import { renderFormulas } from './views/formulas.js?v=20261220c';
-import { renderDrill } from './views/drill.js?v=20261220e';
-import { renderExam, stopExamTimer } from './views/exam.js?v=20261220b';
+import { renderDrill } from './views/drill.js?v=20261221a';
+import { renderExam, stopExamTimer } from './views/exam.js?v=20261221a';
 import { renderVideo } from './views/video.js?v=20261220d';
 
 const viewRoot = document.getElementById('view-root');
