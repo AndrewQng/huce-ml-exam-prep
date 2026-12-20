@@ -109,12 +109,13 @@ export function renderOverview(root, navigate) {
     <section class="panel panel-surface">
       <div class="panel-header">
         <h3 class="panel-title">Bắt đầu nhanh</h3>
-        <span class="tag tag-accent">4 chế độ ôn thi</span>
+        <span class="tag tag-accent">5 chế độ ôn thi</span>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" data-nav="exam" type="button">Vào phòng thi thử HUCE LMS</button>
-        <button class="btn" data-nav="formulas" type="button">Mở Bảng công thức (In A4)</button>
+        <button class="btn btn-primary" data-nav="video" type="button">Xem Video bài giảng (21p36s)</button>
+        <button class="btn" data-nav="exam" type="button">Vào phòng thi thử HUCE LMS</button>
         <button class="btn" data-nav="notes/1" type="button">Đọc tài liệu từ Chương 1</button>
+        <button class="btn" data-nav="formulas" type="button">Bảng công thức (In A4)</button>
         <button class="btn" data-nav="drill" type="button">Luyện tập theo chương</button>
       </div>
     </section>

@@ -1425,6 +1425,153 @@ code {
 }
 
 /* ==========================================================================
+   Video Lecture Player & Playlist (Flat Academic)
+   ========================================================================== */
+
+.video-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: start;
+}
+
+.video-current-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.video-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #0e3f3d;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.lecture-video-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: #0e3f3d;
+}
+
+.video-autonext-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.video-playlist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.video-playlist-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+}
+
+.video-playlist-item:hover {
+  background-color: var(--bg-subtle);
+}
+
+.video-playlist-item.is-active {
+  background-color: var(--bg-accent-tint);
+  border-color: var(--accent);
+}
+
+.video-playlist-idx {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.video-playlist-item.is-active .video-playlist-idx {
+  color: var(--accent);
+}
+
+.video-playlist-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.video-playlist-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.video-playlist-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.video-playlist-dur {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.inline-video-box {
+  margin: 0 0 18px;
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: var(--bg-surface);
+}
+
+.inline-video-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.inline-video-summary::-webkit-details-marker {
+  display: none;
+}
+
+.inline-video-body {
+  padding: 0 14px 14px;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
@@ -1437,7 +1584,8 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .lms-layout {
+  .lms-layout,
+  .video-layout {
     grid-template-columns: 1fr;
   }
 

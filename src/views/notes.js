@@ -1,5 +1,6 @@
 import { CHAPTERS, getChapterById } from '../data/chapters.js?v=20261220c';
 import { CHAPTER_DIAGRAMS } from '../data/diagrams.js?v=20261220b';
+import { getVideoById } from '../data/videos.js?v=20261220d';
 import { loadProgress, toggleChapterRead } from '../utils/storage.js';
 import { escapeHtml } from '../utils/math.js';
 
@@ -207,6 +208,27 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
 
   const prevChapter = chapter.id > 1 ? getChapterById(chapter.id - 1) : null;
   const nextChapter = chapter.id < CHAPTERS.length ? getChapterById(chapter.id + 1) : null;
+  const chapterVideo = getVideoById(`ch${chapter.id}`);
+
+  const inlineVideoHtml = `
+    <details class="inline-video-box no-print">
+      <summary class="inline-video-summary">
+        <span>Video giảng chậm ${chapter.code} (${escapeHtml(chapterVideo.duration)}) · Có giọng đọc &amp; phụ đề</span>
+        <span class="tag tag-accent">Mở xem ngay</span>
+      </summary>
+      <div class="inline-video-body">
+        <div class="video-stage">
+          <video class="lecture-video-el" controls playsinline preload="none" src="${chapterVideo.src}">
+            Trình duyệt của bạn không hỗ trợ phát video HTML5.
+          </video>
+        </div>
+        <div class="btn-row" style="margin-top: 10px; justify-content: space-between;">
+          <button type="button" class="btn btn-sm" id="btn-open-full-video">Mở trang Video bài giảng (đủ 10 phần)</button>
+          <a class="btn btn-sm" href="${chapterVideo.src}" download="HUCE-ML-${chapterVideo.id}.mp4">Tải MP4 ${chapter.code}</a>
+        </div>
+      </div>
+    </details>
+  `;
 
   root.innerHTML = `
     <header class="page-header">
@@ -234,6 +256,7 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
     </div>
 
     <article class="panel">
+      ${inlineVideoHtml}
       ${tocHtml}
       ${diagramsHtml}
       ${sectionsHtml}
@@ -291,5 +314,9 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
 
   root.querySelector('#btn-go-exam')?.addEventListener('click', () => {
     navigate('exam');
+  });
+
+  root.querySelector('#btn-open-full-video')?.addEventListener('click', () => {
+    navigate(`video/${chapterVideo.id}`);
   });
 }
