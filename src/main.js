@@ -15,8 +15,30 @@ const menuToggle = document.getElementById('menu-toggle');
 const chapterListEl = document.getElementById('sidebar-chapter-list');
 const statSummaryEl = document.getElementById('sidebar-stat-summary');
 const resetBtn = document.getElementById('btn-reset-progress');
+const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+const THEME_STORAGE_KEY = 'huce_ml_theme';
 
 let currentHash = '';
+
+function getCurrentTheme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+function applyTheme(theme, persist = false) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  themeButtons.forEach((btn) => {
+    btn.textContent = next === 'dark' ? 'Chế độ sáng' : 'Chế độ tối';
+    btn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+  });
+}
 
 function closeMobileSidebar() {
   sidebar.classList.remove('is-open');
@@ -144,6 +166,14 @@ function init() {
   });
 
   backdrop?.addEventListener('click', closeMobileSidebar);
+
+  applyTheme(getCurrentTheme(), false);
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+  });
 
   resetBtn?.addEventListener('click', () => {
     if (window.confirm('Xóa toàn bộ tiến độ đọc chương, lịch sử luyện tập và điểm thi thử đã lưu trên trình duyệt này?')) {

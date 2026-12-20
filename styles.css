@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   --bg-page: #FFFFFF;
   --bg-surface: #F8F9FA;
   --bg-subtle: #F1F3F5;
@@ -20,6 +21,9 @@
   --accent: #0F4C81;
   --accent-hover: #0B3960;
   --accent-border: #93B4D1;
+  --btn-primary-bg: #0F4C81;
+  --btn-primary-hover: #0B3960;
+  --btn-primary-text: #FFFFFF;
 
   --ok-text: #14532D;
   --ok-bg: #F0FDF4;
@@ -38,6 +42,41 @@
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #0D1117;
+  --bg-surface: #161B22;
+  --bg-subtle: #21262D;
+  --bg-accent-tint: #15263B;
+
+  --text-primary: #E6EDF3;
+  --text-secondary: #C9D1D9;
+  --text-muted: #8B949E;
+
+  --border-strong: #3B434B;
+  --border-default: #30363D;
+  --border-light: #21262D;
+
+  --accent: #58A6FF;
+  --accent-hover: #79C0FF;
+  --accent-border: #2B5B8E;
+  --btn-primary-bg: #1F6FEB;
+  --btn-primary-hover: #388BFD;
+  --btn-primary-text: #FFFFFF;
+
+  --ok-text: #7EE787;
+  --ok-bg: #0F291A;
+  --ok-border: #2EA043;
+
+  --err-text: #FFA198;
+  --err-bg: #32161A;
+  --err-border: #F85149;
+
+  --warn-text: #F2CC60;
+  --warn-bg: #2E220A;
+  --warn-border: #D29922;
 }
 
 *,
@@ -433,14 +472,14 @@ code {
 }
 
 .btn-primary {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background-color: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .btn-danger {
@@ -733,9 +772,9 @@ code {
 }
 
 .tab-btn.is-active {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .note-section {
@@ -1321,6 +1360,32 @@ code {
    ========================================================================== */
 
 @media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg-page: #FFFFFF;
+    --bg-surface: #F8F9FA;
+    --bg-subtle: #F1F3F5;
+    --bg-accent-tint: #EEF4FA;
+    --text-primary: #000000;
+    --text-secondary: #222222;
+    --text-muted: #555555;
+    --border-strong: #999999;
+    --border-default: #CCCCCC;
+    --border-light: #DDDDDD;
+    --accent: #0F4C81;
+    --accent-border: #93B4D1;
+    --ok-text: #14532D;
+    --ok-bg: #F0FDF4;
+    --ok-border: #86EFAC;
+    --err-text: #7F1D1D;
+    --err-bg: #FEF2F2;
+    --err-border: #FCA5A5;
+    --warn-text: #78350F;
+    --warn-bg: #FFFBEB;
+    --warn-border: #FCD34D;
+  }
+
   .sidebar,
   .mobile-header,
   .sidebar-backdrop,

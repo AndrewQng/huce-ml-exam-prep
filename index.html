@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ôn thi Học máy — HUCE 608807</title>
   <meta name="description" content="Tài liệu ôn tập 8 chương, bảng công thức tra nhanh, luyện tập theo chương và đề thi thử chuẩn HUCE LMS cho học phần Học máy (608807)." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('huce_ml_theme');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -19,6 +30,9 @@
         <span class="brand-code">HUCE · 608807</span>
         <span class="brand-title">Ôn thi Học máy</span>
       </div>
+      <button class="btn btn-sm theme-toggle-btn" data-theme-toggle type="button" aria-label="Đổi chế độ sáng tối" style="margin-left: auto;">
+        Chế độ tối
+      </button>
     </header>
 
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
@@ -61,6 +75,9 @@
       </div>
 
       <div class="sidebar-footer">
+        <button class="btn btn-sm theme-toggle-btn" data-theme-toggle type="button" aria-label="Đổi chế độ sáng tối" style="width: 100%; margin-bottom: 10px;">
+          Chế độ tối
+        </button>
         <div class="sidebar-stat" id="sidebar-stat-summary">Chưa có lượt làm bài</div>
         <button id="btn-reset-progress" class="link-btn-muted" type="button">Đặt lại dữ liệu lưu cục bộ</button>
       </div>
