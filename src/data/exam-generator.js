@@ -14,7 +14,7 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function genQ1DummyEncoding(seedTag) {
+function genQ1Ch1EncodingOrParams(seedTag) {
   const numNumeric = randInt(2, 5);
   const twoCats = Math.random() < 0.5;
   const k1 = randInt(3, 7);
@@ -62,18 +62,31 @@ function genQ2GradientDescent(seedTag) {
   const alpha = pick([0.1, 0.2, 0.25]);
   const grad = 2 * a * (theta0 - center);
   const theta1 = roundTo(theta0 - alpha * grad, 4);
-  const centerExpr = center >= 0 ? `\\theta - ${center}` : `\\theta + ${Math.abs(center)}`;
+
+  const sqExpr =
+    center === 0
+      ? '\\theta^2'
+      : center > 0
+      ? `(\\theta - ${center})^2`
+      : `(\\theta + ${Math.abs(center)})^2`;
+  const derivExpr =
+    center === 0
+      ? `${2 * a}\\theta`
+      : center > 0
+      ? `${2 * a}(\\theta - ${center})`
+      : `${2 * a}(\\theta + ${Math.abs(center)})`;
+
   return {
     id: `${seedTag}-q2`,
     chapter: 2,
     tag: 'Chương 2 — Tối ưu hóa Gradient Descent',
     type: 'numerical',
-    prompt: `<p>Giả sử hàm rủi ro thực nghiệm có dạng $\\mathcal{R}_{emp}(\\theta) = ${a === 1 ? '' : a}(${centerExpr})^2 + ${d}$. Khởi tạo tại $\\theta^{[0]} = ${theta0}$ và sử dụng tốc độ học $\\alpha = ${alpha}$.</p><p>Tính giá trị $\\theta^{[1]}$ sau 1 bước cập nhật Gradient Descent.</p>`,
+    prompt: `<p>Giả sử hàm rủi ro thực nghiệm có dạng $\\mathcal{R}_{emp}(\\theta) = ${a === 1 ? '' : a}${sqExpr} + ${d}$. Khởi tạo tại $\\theta^{[0]} = ${theta0}$ và sử dụng tốc độ học $\\alpha = ${alpha}$.</p><p>Tính giá trị $\\theta^{[1]}$ sau 1 bước cập nhật Gradient Descent.</p>`,
     answer: theta1,
     answerDisplay: String(theta1),
     tolerance: 0.01,
     hint: 'θ[1] = θ[0] - α · R\'(θ[0]).',
-    solution: `<p>Đạo hàm: $\\frac{d\\mathcal{R}_{emp}}{d\\theta} = ${2 * a}(${centerExpr})$. Tại $\\theta^{[0]} = ${theta0}$, gradient $= ${2 * a} \\times (${theta0 - center}) = ${grad}$.</p><p>Cập nhật: $\\theta^{[1]} = ${theta0} - ${alpha} \\times (${grad}) = ${theta1}$.</p>`
+    solution: `<p>Đạo hàm: $\\frac{d\\mathcal{R}_{emp}}{d\\theta} = ${derivExpr}$. Tại $\\theta^{[0]} = ${theta0}$, gradient $= ${2 * a} \\times (${theta0 - center}) = ${grad}$.</p><p>Cập nhật: $\\theta^{[1]} = ${theta0} - ${alpha} \\times (${grad}) = ${theta1}$.</p>`
   };
 }
 
@@ -86,10 +99,28 @@ function genQ3RegressionError(seedTag) {
   const yHats = xs.map((x) => roundTo(b0 + b1 * x, 2));
   const ys = xs.map((_, i) => roundTo(yHats[i] + rs[i], 2));
   const sse = roundTo(rs.reduce((s, r) => s + r * r, 0), 4);
-  const askMse = Math.random() < 0.35;
-  const ans = askMse ? roundTo(sse / xs.length, 4) : sse;
+  const mode = pick(['sse', 'sse', 'mse', 'l1']);
   const signB1 = b1 >= 0 ? `+ ${b1}x` : `- ${Math.abs(b1)}x`;
   const pts = xs.map((x, i) => `$(x^{(${i + 1})} = ${x}, y^{(${i + 1})} = ${ys[i]})$`).join(', ');
+
+  if (mode === 'l1') {
+    const l1Sum = roundTo(rs.reduce((s, r) => s + Math.abs(r), 0), 4);
+    return {
+      id: `${seedTag}-q3`,
+      chapter: 2,
+      tag: 'Chương 2 — Hồi quy tuyến tính (L1)',
+      type: 'numerical',
+      prompt: `<p>Xét mô hình hồi quy tuyến tính $f(x) = ${b0} ${signB1}$ trên 3 điểm: ${pts}.</p><p>Tính tổng rủi ro thực nghiệm theo <strong>hàm mất mát L1</strong> $\\mathcal{R}_{emp}^{L1} = \\sum_{i=1}^3 |y^{(i)} - f(x^{(i)})|$.</p>`,
+      answer: l1Sum,
+      answerDisplay: String(l1Sum),
+      tolerance: 0.01,
+      hint: 'Tổng trị tuyệt đối các phần dư (KHÔNG bình phương, KHÔNG chia 3).',
+      solution: `<p>Dự đoán: $\\hat{y} = (${yHats.join(', ')})$. Sai số tuyệt đối: $|r| = (${rs.map((r) => Math.abs(r)).join(', ')})$ $\\Rightarrow \\mathcal{R}_{emp}^{L1} = ${l1Sum}$.</p>`
+    };
+  }
+
+  const askMse = mode === 'mse';
+  const ans = askMse ? roundTo(sse / xs.length, 4) : sse;
   return {
     id: `${seedTag}-q3`,
     chapter: 2,
@@ -110,25 +141,45 @@ function genQ3RegressionError(seedTag) {
   };
 }
 
-function genQ4Laplace(seedTag) {
-  const nk = randInt(6, 18);
-  const M = pick([3, 4, 5]);
-  const alpha = pick([1, 1, 1, 2]);
-  const nkjm = randInt(0, Math.min(4, nk - 1));
-  const num = nkjm + alpha;
-  const den = nk + alpha * M;
-  const ans = roundTo(num / den, 4);
+function genQ4Ch3LaplaceOrBayes(seedTag) {
+  if (Math.random() < 0.72) {
+    const nk = randInt(6, 18);
+    const M = pick([3, 4, 5]);
+    const alpha = pick([1, 1, 1, 2]);
+    const nkjm = randInt(0, Math.min(4, nk - 1));
+    const num = nkjm + alpha;
+    const den = nk + alpha * M;
+    const ans = roundTo(num / den, 4);
+    return {
+      id: `${seedTag}-q4`,
+      chapter: 3,
+      tag: 'Chương 3 — Naive Bayes (Laplace)',
+      type: 'numerical',
+      prompt: `<p>Trong mô hình phân loại Naive Bayes, lớp $k$ có tổng cộng $n_k = ${nk}$ quan sát trong tập huấn luyện. Đặc trưng rời rạc $X_j$ có $M_j = ${M}$ giá trị phân biệt, trong đó có $n_{kjm} = ${nkjm}$ quan sát thuộc lớp $k$ mang giá trị $X_j = m$.</p><p>Áp dụng <strong>làm mượt Laplace</strong> với $\\alpha = ${alpha}$, tính xác suất có điều kiện $\\hat{p}(X_j = m \\mid y = k)$. (Làm tròn đến 4 chữ số thập phân).</p>`,
+      answer: ans,
+      answerDisplay: ans.toFixed(4),
+      tolerance: 0.001,
+      hint: 'Làm tròn đến 4 chữ số thập phân.',
+      solution: `<p>$$\\hat{p}_{kjm} = \\frac{n_{kjm} + \\alpha}{n_k + \\alpha M_j} = \\frac{${nkjm} + ${alpha}}{${nk} + ${alpha} \\times ${M}} = \\frac{${num}}{${den}} \\approx ${ans.toFixed(4)}$$</p>`
+    };
+  }
+  // LDA 1D Bayes posterior with skewed prior (Slide Ch.3 p.45-46)
+  const p1 = pick([0.02, 0.03, 0.04, 0.05]);
+  const p2 = pick([0.06, 0.08, 0.10, 0.12]);
+  const pi1 = pick([0.2, 0.25, 0.3, 0.4]);
+  const pi2 = roundTo(1 - pi1, 2);
+  const ans = roundTo((p1 * pi1) / (p1 * pi1 + p2 * pi2), 4);
   return {
     id: `${seedTag}-q4`,
     chapter: 3,
-    tag: 'Chương 3 — Naive Bayes (Laplace)',
+    tag: 'Chương 3 — Định lý Bayes (Mô hình sinh)',
     type: 'numerical',
-    prompt: `<p>Trong mô hình phân loại Naive Bayes, lớp $k$ có tổng cộng $n_k = ${nk}$ quan sát trong tập huấn luyện. Đặc trưng rời rạc $X_j$ có $M_j = ${M}$ giá trị phân biệt, trong đó có $n_{kjm} = ${nkjm}$ quan sát thuộc lớp $k$ mang giá trị $X_j = m$.</p><p>Áp dụng <strong>làm mượt Laplace</strong> với $\\alpha = ${alpha}$, tính xác suất có điều kiện $\\hat{p}(X_j = m \\mid y = k)$. (Làm tròn đến 4 chữ số thập phân).</p>`,
+    prompt: `<p>Trong một mô hình phân loại sinh (LDA 1D) gồm 2 lớp $C_1, C_2$, tại quan sát $x$ ta có mật độ điều kiện lớp $p(x \\mid C_1) = ${p1}$, $p(x \\mid C_2) = ${p2}$ và xác suất tiên nghiệm $\\pi_1 = ${pi1}$, $\\pi_2 = ${pi2}$.</p><p>Áp dụng định lý Bayes, tính xác suất hậu nghiệm $P(C_1 \\mid x)$. (Làm tròn đến 4 chữ số thập phân).</p>`,
     answer: ans,
     answerDisplay: ans.toFixed(4),
     tolerance: 0.001,
-    hint: 'Làm tròn đến 4 chữ số thập phân.',
-    solution: `<p>$$\\hat{p}_{kjm} = \\frac{n_{kjm} + \\alpha}{n_k + \\alpha M_j} = \\frac{${nkjm} + ${alpha}}{${nk} + ${alpha} \\times ${M}} = \\frac{${num}}{${den}} \\approx ${ans.toFixed(4)}$$</p>`
+    hint: 'P(C1|x) = p(x|C1)π1 / [p(x|C1)π1 + p(x|C2)π2].',
+    solution: `<p>$$P(C_1 \\mid x) = \\frac{${p1} \\times ${pi1}}{${p1} \\times ${pi1} + ${p2} \\times ${pi2}} \\approx ${ans.toFixed(4)}$$</p>`
   };
 }
 
@@ -181,8 +232,9 @@ function genQ5DiscriminantParams(seedTag) {
   };
 }
 
-function genQ6CostsOrF1(seedTag) {
-  if (Math.random() < 0.65) {
+function genQ6Ch4Metrics(seedTag) {
+  const mode = pick(['costs', 'costs', 'f1', 'pauc']);
+  if (mode === 'costs') {
     const n = pick([100, 200]);
     const fp = randInt(2, 10);
     const fn = randInt(4, 15);
@@ -205,6 +257,26 @@ function genQ6CostsOrF1(seedTag) {
       solution: `<p>$$\\text{Costs} = \\frac{${cFp} \\times ${fp} + ${cFn} \\times ${fn}}{${n}} = \\frac{${total}}{${n}} = ${ans}\\text{ EUR}$$</p>`
     };
   }
+  if (mode === 'pauc') {
+    const e = pick([0.2, 0.4]);
+    const pMin = roundTo(0.5 * e * e, 4);
+    const pMax = e;
+    const frac = pick([0.25, 0.5, 0.75, 0.8]);
+    const pVal = roundTo(pMin + frac * (pMax - pMin), 4);
+    const ans = roundTo(0.5 * (1 + (pVal - pMin) / (pMax - pMin)), 4);
+    return {
+      id: `${seedTag}-q6`,
+      chapter: 4,
+      tag: 'Chương 4 — Partial AUC chuẩn hóa (pAUC)',
+      type: 'numerical',
+      prompt: `<p>Trên vùng $\\text{FPR} \\in [0, ${e}]$, biết $\\text{pAUC}_{\\min} = ${pMin}$ và $\\text{pAUC}_{\\max} = ${pMax}$. Một mô hình đạt $\\text{pAUC} = ${pVal}$.</p><p>Tính giá trị chuẩn hóa $\\text{pAUC}_{\\text{corrected}} = \\frac{1}{2}\\left(1 + \\frac{\\text{pAUC} - \\text{pAUC}_{\\min}}{\\text{pAUC}_{\\max} - \\text{pAUC}_{\\min}}\\right)$. (Làm tròn đến 4 chữ số thập phân).</p>`,
+      answer: ans,
+      answerDisplay: String(ans),
+      tolerance: 0.001,
+      hint: 'Giá trị chuẩn hóa nằm trong [0.5, 1.0].',
+      solution: `<p>$$\\text{pAUC}_{\\text{corrected}} = \\frac{1}{2}\\left(1 + \\frac{${pVal} - ${pMin}}{${pMax} - ${pMin}}\\right) = ${ans}$$</p>`
+    };
+  }
   const tp = randInt(12, 40);
   const fp = randInt(4, 20);
   const fn = randInt(4, 20);
@@ -224,14 +296,34 @@ function genQ6CostsOrF1(seedTag) {
   };
 }
 
-function genQ7AUC(seedTag) {
+function genQ7AUCOrMWU(seedTag) {
+  if (Math.random() < 0.3) {
+    // Mann-Whitney U ascending rank formula (Slide Ch.4 p.130)
+    const nPos = randInt(3, 5);
+    const nNeg = randInt(4, 6);
+    const minR = (nPos * (nPos + 1)) / 2;
+    const uVal = randInt(Math.ceil(0.35 * nPos * nNeg), Math.floor(0.95 * nPos * nNeg));
+    const rPos = minR + uVal;
+    const ans = roundTo(uVal / (nPos * nNeg), 4);
+    return {
+      id: `${seedTag}-q7`,
+      chapter: 4,
+      tag: 'Chương 4 — AUC qua Kiểm định Mann-Whitney U',
+      type: 'numerical',
+      prompt: `<p>Trên tập kiểm thử gồm $n_+ = ${nPos}$ mẫu Dương và $n_- = ${nNeg}$ mẫu Âm, sau khi sắp xếp toàn bộ $${nPos + nNeg}$ mẫu theo điểm số dự đoán <strong>tăng dần</strong> (từ hạng 1 đến hạng ${nPos + nNeg}), tổng thứ hạng của các mẫu Dương là $R_+ = ${rPos}$.</p><p>Sử dụng $U = R_+ - \\frac{n_+(n_+ + 1)}{2}$ và $\\text{AUC} = \\frac{U}{n_+ n_-}$, tính giá trị <strong>AUC</strong>. (Làm tròn đến 4 chữ số thập phân).</p>`,
+      answer: ans,
+      answerDisplay: ans.toFixed(4),
+      tolerance: 0.001,
+      hint: 'Tính U rồi chia cho n+ × n-.',
+      solution: `<p>$U = ${rPos} - \\frac{${nPos}(${nPos + 1})}{2} = ${rPos} - ${minR} = ${uVal}$.</p><p>$$\\text{AUC} = \\frac{${uVal}}{${nPos} \\times ${nNeg}} = \\frac{${uVal}}{${nPos * nNeg}} \\approx ${ans.toFixed(4)}$$</p>`
+    };
+  }
+
   const nPos = pick([2, 3]);
   const nNeg = pick([2, 3]);
   const totalN = nPos + nNeg;
-  // Distinct scores descending
   const baseScores = [0.95, 0.85, 0.72, 0.60, 0.45, 0.25].slice(0, totalN);
   const labels = [...Array(nPos).fill('Pos'), ...Array(nNeg).fill('Neg')];
-  // Shuffle labels (ensure non-trivial AUC between 0.2 and 0.95)
   for (let attempt = 0; attempt < 15; attempt++) {
     for (let i = labels.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -331,8 +423,8 @@ function genQ8Gower(seedTag) {
 }
 
 function genQ9CartAndRF(seedTag) {
-  if (Math.random() < 0.55) {
-    // Ch.6 CART CCP
+  const mode = pick(['ccp', 'ccp', 'rf_var', 'rf_oob']);
+  if (mode === 'ccp') {
     const leaves = randInt(2, 7);
     const risk = roundTo(randInt(80, 220) / 10, 1);
     const alpha = pick([0.5, 1.0, 1.5, 2.0, 2.5]);
@@ -350,7 +442,29 @@ function genQ9CartAndRF(seedTag) {
       solution: `<p>$$\\mathcal{R}_{\\text{reg}}(\\mathcal{T}_1) = ${risk} + ${alpha} \\times ${leaves} = ${ans}$$</p>`
     };
   }
-  // Ch.7 Random Forest Variance
+  if (mode === 'rf_oob') {
+    const preds = [randInt(8, 20), randInt(8, 20), randInt(8, 20), randInt(8, 20), randInt(8, 20)];
+    const oobSet = pick([
+      [1, 3, 4],
+      [0, 2, 4],
+      [0, 1, 3]
+    ]);
+    const oobLabels = oobSet.map((idx) => idx + 1).join(', ');
+    const sum = oobSet.reduce((acc, idx) => acc + preds[idx], 0);
+    const ans = roundTo(sum / oobSet.length, 4);
+    return {
+      id: `${seedTag}-q9`,
+      chapter: 7,
+      tag: 'Chương 7 — Dự đoán Ngoài túi (OOB)',
+      type: 'numerical',
+      prompt: `<p>Một Random Forest hồi quy gồm $M = 5$ cây đưa ra dự đoán cho $x^{(i)}$ lần lượt là $(${preds.join(', ')})$. Biết $x^{(i)}$ chỉ nằm trong tập <strong>Out-of-Bag (OOB)</strong> của các cây số <strong>${oobLabels}</strong> (các cây còn lại là In-Bag).</p><p>Tính giá trị dự đoán ngoài túi $\\hat{f}_{\\text{OOB}}^{(i)}$. (Làm tròn đến 4 chữ số thập phân nếu cần).</p>`,
+      answer: ans,
+      answerDisplay: String(ans),
+      tolerance: 0.001,
+      hint: 'Chỉ lấy trung bình các cây mà x^(i) thuộc tập OOB.',
+      solution: `<p>$$\\hat{f}_{\\text{OOB}}^{(i)} = \\frac{${oobSet.map((idx) => preds[idx]).join(' + ')}}{${oobSet.length}} = \\frac{${sum}}{${oobSet.length}} \\approx ${ans}$$</p>`
+    };
+  }
   const M = pick([5, 10, 20, 25]);
   const sigma2 = pick([2, 4, 5, 8, 10]);
   const rho = pick([0.1, 0.2, 0.25, 0.3, 0.4]);
@@ -370,6 +484,25 @@ function genQ9CartAndRF(seedTag) {
 }
 
 function genQ10MLP(seedTag) {
+  if (Math.random() < 0.25) {
+    const p = randInt(4, 10);
+    const m = randInt(3, 8);
+    const g = randInt(1, 5);
+    const ans = p * m + m + m * g + g;
+    return {
+      id: `${seedTag}-q10`,
+      chapter: 8,
+      tag: 'Chương 8 — Đếm số tham số MLP',
+      type: 'numerical',
+      prompt: `<p>Một mạng MLP 1 tầng ẩn có $p = ${p}$ đặc trưng đầu vào, $m = ${m}$ nơ-ron tầng ẩn và $g = ${g}$ nơ-ron tầng đầu ra (mỗi nơ-ron ở tầng ẩn và tầng ra đều có 1 hệ số chệch bias).</p><p>Hỏi tổng số tham số học được (trọng số + bias) của mạng là bao nhiêu?</p>`,
+      answer: ans,
+      answerDisplay: String(ans),
+      tolerance: 0,
+      hint: '(p·m + m) + (m·g + g).',
+      solution: `<p>Tầng ẩn: $${p} \\times ${m} + ${m} = ${p * m + m}$; Tầng đầu ra: $${m} \\times ${g} + ${g} = ${m * g + g}$ $\\Rightarrow$ Tổng $= ${ans}$.</p>`
+    };
+  }
+
   const x1 = pick([-2, -1, 1, 2, 3]);
   const x2 = pick([-2, -1, 1, 2, 3]);
   const w11 = randInt(-3, 4);
@@ -414,13 +547,13 @@ export function generateParametricExam() {
       '10 câu điền số mới hoàn toàn sinh tự động theo ma trận HUCE LMS (Ch.1–Ch.8) với đáp án và lời giải tính toán chính xác.',
     defaultMinutes: 45,
     questions: [
-      genQ1DummyEncoding(seedTag),
+      genQ1Ch1EncodingOrParams(seedTag),
       genQ2GradientDescent(seedTag),
       genQ3RegressionError(seedTag),
-      genQ4Laplace(seedTag),
+      genQ4Ch3LaplaceOrBayes(seedTag),
       genQ5DiscriminantParams(seedTag),
-      genQ6CostsOrF1(seedTag),
-      genQ7AUC(seedTag),
+      genQ6Ch4Metrics(seedTag),
+      genQ7AUCOrMWU(seedTag),
       genQ8Gower(seedTag),
       genQ9CartAndRF(seedTag),
       genQ10MLP(seedTag)

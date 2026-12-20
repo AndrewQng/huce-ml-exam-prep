@@ -99,7 +99,7 @@ export const MOCK_EXAMS = [
         tolerance: 0.01,
         hint: 'Nhập giá trị số (đơn vị EUR, nhớ chia cho n = 100).',
         solution:
-          '<p>Theo slide Chương 4 (Các độ đo đơn giản cho phân loại 6/9):</p><p>$$\\text{Costs} = \\frac{1}{100}(0 \\times 75 + 10000 \\times 5 + 200 \\times 10 + 0 \\times 10) = \\frac{52000}{100} = 520\\text{ EUR}$$</p>'
+          '<p>Theo slide Chương 4 (Các độ đo đơn giản cho phân loại 6/9):</p><p>$$\\text{Costs} = \\frac{1}{100}(0 \\times 75 + 10000 \\times 5 + 200 \\times 10 + 0 \\times 10) = \\frac{52000}{100} = 520\\text{ EUR}$$</p><p><em>Ghi chú đối chiếu slide:</em> Đề gốc HUCE giữ đúng số lượng từng ô chi phí ($5$ hồ sơ duyệt nhầm vỡ nợ tốn $10.000$ EUR, $10$ hồ sơ từ chối nhầm khách tốt tốn $200$ EUR) dù cách gọi tên nhãn Pos/Neg có đảo nhẹ so với slide p.74.</p>'
       },
       {
         id: 'orig-q7',
@@ -535,7 +535,7 @@ export const MOCK_EXAMS = [
         tag: 'Chương 4 — Bẫy Lý thuyết (ROC vs Precision-Recall)',
         type: 'mcq',
         prompt:
-          '<p>Khi đánh giá mô hình trên tập kiểm thử <strong>mất cân bằng rất nặng</strong> ($n_+ = 100$ Dương, $n_- = 10.000$ Âm), tại sao slide Chương 4 khuyến nghị theo dõi thêm đường cong <strong>Precision-Recall (PR)</strong> thay vì chỉ nhìn ROC?</p>',
+          '<p>Khi đánh giá mô hình trên tập kiểm thử <strong>mất cân bằng rất nặng</strong> ($n_+ = 110$ Dương với $TP = 100, FN = 10$; $n_- = 10.000$ Âm), tại sao slide Chương 4 khuyến nghị theo dõi thêm đường cong <strong>Precision-Recall (PR)</strong> thay vì chỉ nhìn ROC?</p>',
         options: [
           'Vì đường cong ROC bị thay đổi khi tỷ lệ lớp trên tập test thay đổi.',
           'Vì FPR chia cho tổng số mẫu Âm rất lớn nên ít biến động khi FP tăng mạnh, trong khi Precision (PPV) phản ánh ngay sự sụt giảm chất lượng dự đoán.',
@@ -769,6 +769,157 @@ export const MOCK_EXAMS = [
         hint: 'Tính z_in = W^T x + b, áp dụng ReLU rồi tính u^T z_out + c.',
         solution:
           '<ol><li>$z_{1,\\text{in}} = 1(3) + (-2)(1) + 1 = 2$; $z_{2,\\text{in}} = (-2)(3) + 5(1) + 2 = 1$.</li><li>ReLU: $z_{\\text{out}} = (2, 1)^\\top$.</li><li>Đầu ra: $f(x) = 3(2) + (-2)(1) + 5 = 6 - 2 + 5 = 9$.</li></ol>'
+      }
+    ]
+  },
+  {
+    id: 'exam-std-5',
+    code: 'ĐỀ CHUẨN 05',
+    category: 'standard',
+    title: 'Đề chuẩn hóa 05 — Chuyên sâu Ví dụ & Công thức gốc từ Slide (10 câu)',
+    description:
+      'Chuyển hóa trực tiếp các ví dụ số kinh điển trong 7 bộ slide HUCE thành 10 câu điền số: Bậc 2 hai biến, GD, LDA Prior-shift 172cm, Nearest Centroid, Mann-Whitney U, pAUC, Multi-class AUC bất đối xứng, Gower slide, Gini bẫy MCE và OOB.',
+    defaultMinutes: 45,
+    questions: [
+      {
+        id: 'std5-q1',
+        chapter: 1,
+        tag: 'Chương 1 — Không gian giả thuyết bậc 2 hai biến',
+        type: 'numerical',
+        prompt:
+          '<p>Theo slide Chương 1 (trang 35), xét không gian giả thuyết của mô hình đa thức bậc hai đầy đủ theo hai đặc trưng $x_1, x_2$ (bao gồm hệ số tự do $\\theta_0$, các số hạng bậc nhất, bậc hai và số hạng tương tác $x_1 x_2$): $$f(x) = \\theta_0 + \\theta_1 x_1 + \\theta_2 x_2 + \\theta_3 x_1^2 + \\theta_4 x_2^2 + \\theta_5 x_1 x_2$$</p><p>Hỏi vector tham số $\\theta$ của không gian giả thuyết này có bao nhiêu chiều (tổng số tham số cần học)?</p>',
+        answer: 6,
+        answerDisplay: '6',
+        tolerance: 0,
+        hint: 'Đếm đủ cả hệ số tự do và số hạng tương tác x_1 x_2.',
+        solution:
+          '<p>Vector $\\theta = (\\theta_0, \\theta_1, \\theta_2, \\theta_3, \\theta_4, \\theta_5)^\\top \\in \\mathbb{R}^6$, gồm đúng <strong>6</strong> tham số.</p>'
+      },
+      {
+        id: 'std5-q2',
+        chapter: 1,
+        tag: 'Chương 1 — Tối ưu hóa Gradient Descent',
+        type: 'numerical',
+        prompt:
+          '<p>Theo slide Chương 1 (Tối ưu hóa), xét hàm rủi ro thực nghiệm $\\mathcal{R}_{emp}(\\theta) = 3\\theta^2 - 12\\theta + 15$. Khởi tạo tại $\\theta^{[0]} = 4$ với tốc độ học $\\alpha = 0.25$.</p><p>Tính giá trị $\\theta^{[1]}$ sau 1 bước cập nhật Gradient Descent.</p>',
+        answer: 1,
+        answerDisplay: '1',
+        tolerance: 0.01,
+        hint: 'θ[1] = θ[0] - α · R\'(θ[0]).',
+        solution:
+          '<p>Đạo hàm: $\\frac{d\\mathcal{R}_{emp}}{d\\theta} = 6\\theta - 12$. Tại $\\theta^{[0]} = 4$: gradient $= 6(4) - 12 = 12$.</p><p>Cập nhật: $\\theta^{[1]} = 4 - 0.25 \\times 12 = 4 - 3 = 1$.</p>'
+      },
+      {
+        id: 'std5-q3',
+        chapter: 3,
+        tag: 'Chương 3 — LDA 1D & Ảnh hưởng của Prior (Slide p.45–46)',
+        type: 'numerical',
+        prompt:
+          '<p>Theo ví dụ chiều cao trong slide Chương 3 (trang 45–46), tại $x = 172\\text{ cm}$, mật độ điều kiện lớp là $p(x \\mid \\text{Nam}) = 0.0135$ và $p(x \\mid \\text{Nữ}) = 0.088$. Giả sử xác suất tiên nghiệm lệch với $\\pi_{\\text{Nữ}} = 2\\pi_{\\text{Nam}}$ (tức $\\pi_{\\text{Nam}} = 1/3$, $\\pi_{\\text{Nữ}} = 2/3$).</p><p>Áp dụng định lý Bayes, tính xác suất hậu nghiệm $P(\\text{Nam} \\mid x = 172)$. (Làm tròn đến 4 chữ số thập phân).</p>',
+        answer: 0.0712,
+        answerDisplay: '0.0712',
+        tolerance: 0.001,
+        hint: 'Làm tròn 4 chữ số thập phân (dạng số thập phân 0.xxxx, không ghi %).',
+        solution:
+          '<p>$$P(\\text{Nam} \\mid x=172) = \\frac{0.0135 \\cdot \\frac{1}{3}}{0.0135 \\cdot \\frac{1}{3} + 0.088 \\cdot \\frac{2}{3}} = \\frac{0.0135}{0.0135 + 0.176} = \\frac{0.0135}{0.1895} \\approx 0.0712$$</p>'
+      },
+      {
+        id: 'std5-q4',
+        chapter: 3,
+        tag: 'Chương 3 — Bộ phân loại Tâm gần nhất (Nearest Centroid)',
+        type: 'numerical',
+        prompt:
+          '<p>Theo slide Chương 3 (trang 26–27), bộ phân loại Tâm gần nhất trong không gian 1D có tâm lớp 1 tại $\\mu_1 = 2$ và tâm lớp 2 tại $\\mu_2 = 10$. Ranh giới quyết định thỏa mãn $2(\\mu_2 - \\mu_1)x = \\mu_2^2 - \\mu_1^2$.</p><p>Hỏi điểm ranh giới quyết định $x^*$ bằng bao nhiêu?</p>',
+        answer: 6,
+        answerDisplay: '6',
+        tolerance: 0.01,
+        hint: 'Trung điểm của hai tâm lớp.',
+        solution:
+          '<p>$2(10 - 2)x^* = 10^2 - 2^2 \\iff 16 x^* = 96 \\iff x^* = 6$ (chính là trung điểm $\\frac{2 + 10}{2} = 6$).</p>'
+      },
+      {
+        id: 'std5-q5',
+        chapter: 4,
+        tag: 'Chương 4 — AUC qua Kiểm định Mann-Whitney U',
+        type: 'numerical',
+        prompt:
+          '<p>Trên một tập kiểm thử gồm $n_+ = 4$ mẫu Dương và $n_- = 5$ mẫu Âm, sau khi sắp xếp toàn bộ 9 mẫu theo điểm số dự đoán <strong>tăng dần</strong> (từ hạng 1 đến hạng 9), tổng thứ hạng của 4 mẫu Dương là $R_+ = 28$.</p><p>Sử dụng công thức Mann-Whitney U: $U = R_+ - \\frac{n_+(n_+ + 1)}{2}$ và $\\text{AUC} = \\frac{U}{n_+ n_-}$, hãy tính giá trị <strong>AUC</strong>. (Làm tròn đến 4 chữ số thập phân).</p>',
+        answer: 0.9,
+        answerDisplay: '0.9',
+        tolerance: 0.001,
+        hint: 'Tính U rồi chia cho n+ × n- = 20.',
+        solution:
+          '<p>$U = 28 - \\frac{4 \\times 5}{2} = 28 - 10 = 18$.</p><p>$$\\text{AUC} = \\frac{18}{4 \\times 5} = \\frac{18}{20} = 0.9$$</p>'
+      },
+      {
+        id: 'std5-q6',
+        chapter: 4,
+        tag: 'Chương 4 — Partial AUC chuẩn hóa (pAUC)',
+        type: 'numerical',
+        prompt:
+          '<p>Xét vùng quan tâm $\\text{FPR} \\in [0, 0.2]$ trên đường cong ROC, biết diện tích tối đa $\\text{pAUC}_{\\max} = 0.20$ và diện tích dưới đường chéo ngẫu nhiên $\\text{pAUC}_{\\min} = \\frac{1}{2}(0.2)^2 = 0.02$. Một mô hình đạt $\\text{pAUC} = 0.11$ trên vùng này.</p><p>Tính giá trị chuẩn hóa $\\text{pAUC}_{\\text{corrected}} = \\frac{1}{2}\\left(1 + \\frac{\\text{pAUC} - \\text{pAUC}_{\\min}}{\\text{pAUC}_{\\max} - \\text{pAUC}_{\\min}}\\right)$. (Làm tròn đến 4 chữ số thập phân).</p>',
+        answer: 0.75,
+        answerDisplay: '0.75',
+        tolerance: 0.001,
+        hint: 'Giá trị chuẩn hóa luôn nằm trong [0.5, 1.0].',
+        solution:
+          '<p>$$\\text{pAUC}_{\\text{corrected}} = \\frac{1}{2}\\left(1 + \\frac{0.11 - 0.02}{0.20 - 0.02}\\right) = \\frac{1}{2}\\left(1 + \\frac{0.09}{0.18}\\right) = \\frac{1}{2}(1.5) = 0.75$$</p>'
+      },
+      {
+        id: 'std5-q7',
+        chapter: 4,
+        tag: 'Chương 4 — Multi-class AUC bất đối xứng (Slide p.118)',
+        type: 'numerical',
+        prompt:
+          '<p>Theo ví dụ Multi-class AUC trong slide Chương 4 (trang 117–118), xét hai lớp $1$ và $3$ (mỗi lớp 2 mẫu kiểm thử) với xác suất dự đoán lớp 1 ($\\hat{\\pi}_1$) như sau: Lớp 1 có $\\hat{\\pi}_1 \\in \\{0.7, 0.5\\}$; Lớp 3 có $\\hat{\\pi}_1 \\in \\{0.6, 0.1\\}$.</p><p>Tính giá trị $\\text{AUC}(1 \\mid 3)$ (coi lớp 1 là Dương, lớp 3 là Âm, xếp hạng theo điểm số $\\hat{\\pi}_1$). (Làm tròn đến 4 chữ số thập phân).</p>',
+        answer: 0.75,
+        answerDisplay: '0.75',
+        tolerance: 0.001,
+        hint: 'Đếm số cặp (lớp 1, lớp 3) có π̂_1(lớp 1) > π̂_1(lớp 3) trên tổng 4 cặp.',
+        solution:
+          '<p>Tổng $2 \\times 2 = 4$ cặp: $0.7 > 0.6$ (thắng), $0.7 > 0.1$ (thắng), $0.5 < 0.6$ (thua), $0.5 > 0.1$ (thắng) $\\Rightarrow 3/4 = 0.75$ (trong khi $\\text{AUC}(3 \\mid 1) = 1.0$, minh họa tính bất đối xứng của Multi-class AUC).</p>'
+      },
+      {
+        id: 'std5-q8',
+        chapter: 5,
+        tag: 'Chương 5 — Khoảng cách Gower gốc trên Slide (p.10)',
+        type: 'numerical',
+        prompt:
+          '<p>Theo đúng bảng ví dụ slide Chương 5 (<code>slides-knn</code> trang 10), cho 3 quan sát với 2 đặc trưng <em>Giới tính</em> và <em>Thu nhập</em>:</p><ul><li>Quan sát 1: $(m, 2340)$</li><li>Quan sát 2: $(w, 2100)$</li><li>Quan sát 3: $(\\text{NA}, 2680)$</li></ul><p>Tính khoảng cách Gower $d_{\\text{gower}}(x^{(1)}, x^{(3)})$ giữa Quan sát 1 và Quan sát 3. (Làm tròn đến 3 hoặc 4 chữ số thập phân).</p>',
+        answer: 0.5862,
+        answerDisplay: '0.5862 (hoặc 0.586)',
+        tolerance: 0.001,
+        hint: 'range = 2680 - 2100 = 580; δ_1 = 0 vì có NA.',
+        solution:
+          '<p>Miền biến thiên thu nhập: $\\text{range} = 2680 - 2100 = 580$. Giới tính khuyết ở quan sát 3 nên $\\delta_1 = 0$.</p><p>$$d_{\\text{gower}}(x^{(1)}, x^{(3)}) = \\frac{1 \\cdot \\frac{|2340 - 2680|}{580}}{0 + 1} = \\frac{340}{580} \\approx 0.5862$$</p>'
+      },
+      {
+        id: 'std5-q9',
+        chapter: 6,
+        tag: 'Chương 6 — Bẫy MCE vs Gini trên Slide (p.35)',
+        type: 'numerical',
+        prompt:
+          '<p>Theo ví dụ kinh điển slide Chương 6 (trang 35), một nút cha gồm 800 mẫu (400 lớp A, 400 lớp B) được tách theo Split 2 thành $\\mathcal{N}_1 = (400\\text{ A}, 200\\text{ B})$ và $\\mathcal{N}_2 = (0\\text{ A}, 200\\text{ B})$ (có cùng $\\text{MCE} = 0.25$ với Split 1).</p><p>Tính độ vẩn đục <strong>Gini trung bình có trọng số</strong> $\\bar{I}_G = \\frac{600}{800} I_G(\\mathcal{N}_1) + \\frac{200}{800} I_G(\\mathcal{N}_2)$ của Split 2. (Làm tròn đến 4 chữ số thập phân).</p>',
+        answer: 0.3333,
+        answerDisplay: '0.3333',
+        tolerance: 0.001,
+        hint: 'Nút N_2 thuần khiết nên Gini(N_2) = 0.',
+        solution:
+          '<p>Tại $\\mathcal{N}_1$: $\\hat{\\pi}_A = \\frac{2}{3}, \\hat{\\pi}_B = \\frac{1}{3} \\Rightarrow I_G(\\mathcal{N}_1) = 2 \\cdot \\frac{2}{3} \\cdot \\frac{1}{3} = \\frac{4}{9}$. Tại $\\mathcal{N}_2$: thuần khiết $\\Rightarrow I_G(\\mathcal{N}_2) = 0$.</p><p>$$\\bar{I}_G = \\frac{600}{800} \\cdot \\frac{4}{9} + \\frac{200}{800} \\cdot 0 = \\frac{3}{4} \\cdot \\frac{4}{9} = \\frac{1}{3} \\approx 0.3333$$</p>'
+      },
+      {
+        id: 'std5-q10',
+        chapter: 7,
+        tag: 'Chương 7 — Dự đoán Ngoài túi (OOB Prediction)',
+        type: 'numerical',
+        prompt:
+          '<p>Một mô hình Random Forest hồi quy gồm $M = 5$ cây đưa ra dự đoán cho quan sát $x^{(i)}$ lần lượt là $(10, 12, 16, 11, 17)$. Biết rằng quan sát $x^{(i)}$ nằm trong tập <strong>In-Bag</strong> của cây 1 và cây 4, và nằm trong tập <strong>Out-of-Bag (OOB)</strong> của các cây 2, 3 và 5.</p><p>Tính giá trị dự đoán ngoài túi $\\hat{f}_{\\text{OOB}}^{(i)}$ của quan sát $x^{(i)}$.</p>',
+        answer: 15,
+        answerDisplay: '15',
+        tolerance: 0.01,
+        hint: 'Chỉ lấy trung bình các cây mà x^(i) nằm trong tập OOB.',
+        solution:
+          '<p>Chỉ tổng hợp trên $S_{\\text{OOB}}^{(i)} = 3$ cây ngoài túi (cây 2, 3, 5):</p><p>$$\\hat{f}_{\\text{OOB}}^{(i)} = \\frac{12 + 16 + 17}{3} = \\frac{45}{3} = 15$$</p>'
       }
     ]
   }

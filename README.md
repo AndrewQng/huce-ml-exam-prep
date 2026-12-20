@@ -6,10 +6,10 @@ Trang web tĩnh (zero-server, triển khai trực tiếp trên GitHub Pages) ph�
 
 - **Tài liệu 8 chương (chuẩn I2ML / HUCE):** Cơ sở ML & Mã hóa, Hồi quy & Tối ưu hóa, Phân loại (Logistic, LDA/QDA, Naive Bayes), Đánh giá mô hình (CV, Costs, ROC/AUC, PR), k-NN & Gower, Cây quyết định CART & CCP, Random Forest & OOB, Mạng nơ-ron MLP.
 - **Bảng công thức tra nhanh:** Tổng hợp toàn bộ công thức, ký hiệu và điều kiện áp dụng, hỗ trợ in thẳng ra khổ giấy A4 (`@media print`).
-- **Luyện theo chương:** 71 câu hỏi (47 câu điền số tính tay + 24 câu trắc nghiệm bẫy lý thuyết), chấm ngay từng câu kèm lời giải chi tiết.
+- **Luyện theo chương:** 89 câu hỏi (57 câu điền số tính tay + 32 câu trắc nghiệm bẫy lý thuyết), chấm ngay từng câu kèm lời giải chi tiết.
 - **Phòng thi thử HUCE LMS:** Mô phỏng giao diện thi 10 câu / 10 điểm (đồng hồ đếm ngược, bảng điều hướng 1–10, cắm cờ Flag, màn hình Attempt Review), bao gồm:
   - **Đề gốc HUCE LMS** (10 câu nguyên bản)
-  - **4 Đề chuẩn hóa** phủ đủ 8 chương
+  - **5 Đề chuẩn hóa** phủ đủ 8 chương (gồm Đề 05 chuyển hóa trực tiếp các ví dụ số kinh điển trong slide)
   - **Bộ sinh đề đổi số tự động** (luyện tính tay vô hạn lượt)
 
 ## Kiến trúc

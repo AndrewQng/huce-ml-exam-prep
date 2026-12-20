@@ -223,7 +223,7 @@ function renderLobby(root, navigate, onProgressChange) {
       <button type="button" class="btn btn-primary" id="btn-start-generated">Tạo đề mới &amp; Thi ngay</button>
     </div>
 
-    <h3 class="section-heading">2. Bộ 4 Đề thi thử chuẩn hóa (Phủ đủ 8 chương)</h3>
+    <h3 class="section-heading">2. Bộ ${stdExams.length} Đề thi thử chuẩn hóa (Phủ đủ 8 chương)</h3>
     ${stdExams
       .map(
         (ex) => `
