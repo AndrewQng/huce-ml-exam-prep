@@ -1,4 +1,5 @@
 import { MOCK_EXAMS } from './mock-exams.js';
+import { EXTRA_CHAPTER_QUESTIONS } from './drill-extra.js?v=20261220e';
 
 /**
  * 32 Conceptual MCQ questions (4 per chapter across all 8 chapters).
@@ -586,5 +587,5 @@ export function getAllDrillQuestions() {
     ...q,
     sourceLabel: 'Lý thuyết slide'
   }));
-  return [...numericals, ...conceptuals];
+  return [...EXTRA_CHAPTER_QUESTIONS, ...numericals, ...conceptuals];
 }

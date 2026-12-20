@@ -1,5 +1,5 @@
 import { CHAPTERS } from '../data/chapters.js?v=20261220c';
-import { getAllDrillQuestions } from '../data/drill-bank.js';
+import { getAllDrillQuestions } from '../data/drill-bank.js?v=20261220e';
 import { gradeQuestion } from '../utils/grading.js';
 import { loadProgress, recordDrillAttempt } from '../utils/storage.js';
 import { escapeHtml, renderMath } from '../utils/math.js';
@@ -27,6 +27,15 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
     return true;
   });
 
+  const chapterTabsHtml = [
+    `<button type="button" class="tab-btn ${drillState.chapter === 0 ? 'is-active' : ''}" data-drill-tab="0">Tất cả (${allQuestions.length})</button>`,
+    ...CHAPTERS.map((c) => {
+      const chQs = allQuestions.filter((q) => q.chapter === c.id);
+      const chOk = chQs.filter((q) => progress.drillHistory[q.id]?.isCorrect).length;
+      return `<button type="button" class="tab-btn ${drillState.chapter === c.id ? 'is-active' : ''}" data-drill-tab="${c.id}">${c.code} (${chOk}/${chQs.length})</button>`;
+    })
+  ].join('');
+
   const chapterOpts = [
     `<option value="0" ${drillState.chapter === 0 ? 'selected' : ''}>Tất cả 8 chương (${allQuestions.length} câu)</option>`,
     ...CHAPTERS.map((c) => {
@@ -49,6 +58,10 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
         Luyện tính tay và kiểm tra các bẫy lý thuyết theo từng chương, bám sát 100% nội dung slide. Ô nhập số chấp nhận cả dấu chấm <code>.</code> và dấu phẩy <code>,</code>, chấm điểm kèm lời giải ngay khi bấm <strong>Kiểm tra</strong>.
       </p>
     </header>
+
+    <div class="chapter-tabs" role="tablist" aria-label="Chọn nhanh chương luyện tập">
+      ${chapterTabsHtml}
+    </div>
 
     <div class="toolbar-row">
       <div class="toolbar-group">
@@ -78,6 +91,13 @@ export function renderDrill(root, initialChapter, navigate, onProgressChange) {
       ${cardsHtml}
     </div>
   `;
+
+  root.querySelectorAll('[data-drill-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      drillState.chapter = Number(btn.getAttribute('data-drill-tab')) || 0;
+      navigate(drillState.chapter ? `drill/${drillState.chapter}` : 'drill', { force: true });
+    });
+  });
 
   root.querySelector('#drill-ch-select').addEventListener('change', (e) => {
     drillState.chapter = Number(e.target.value);
