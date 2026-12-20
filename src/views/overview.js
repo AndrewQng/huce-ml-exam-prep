@@ -1,4 +1,4 @@
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS } from '../data/chapters.js?v=20261220c';
 import { getAllDrillQuestions } from '../data/drill-bank.js';
 import { MOCK_EXAMS } from '../data/mock-exams.js';
 import { loadProgress } from '../utils/storage.js';
@@ -29,7 +29,7 @@ export function renderOverview(root, navigate) {
         </div>
         <div>
           <div class="stat-sub" style="margin-bottom: 10px;">
-            Luyện tập đúng: <strong>${chCorrect}/${chQuestions.length}</strong> câu · ${ch.formulaRows.length} công thức
+            ${ch.sections.length} phần lý thuyết · ${ch.formulaRows.length} công thức · Luyện đúng <strong>${chCorrect}/${chQuestions.length}</strong> câu
           </div>
           <div class="btn-row">
             <button class="btn btn-sm" data-nav="notes/${ch.id}" type="button">Đọc tài liệu</button>

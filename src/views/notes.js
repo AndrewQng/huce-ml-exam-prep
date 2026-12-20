@@ -1,7 +1,28 @@
-import { CHAPTERS, getChapterById } from '../data/chapters.js';
+import { CHAPTERS, getChapterById } from '../data/chapters.js?v=20261220c';
 import { CHAPTER_DIAGRAMS } from '../data/diagrams.js?v=20261220b';
 import { loadProgress, toggleChapterRead } from '../utils/storage.js';
 import { escapeHtml } from '../utils/math.js';
+
+function renderTableBlock(table) {
+  if (!table || !table.headers?.length) return '';
+  const captionHtml = table.caption
+    ? `<div class="table-caption">${escapeHtml(table.caption)}</div>`
+    : '';
+  const headHtml = table.headers.map((h) => `<th>${h}</th>`).join('');
+  const bodyHtml = table.rows
+    .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`)
+    .join('');
+
+  return `
+    <div class="data-table-wrap">
+      ${captionHtml}
+      <table class="data-table">
+        <thead><tr>${headHtml}</tr></thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
 
 export function renderNotes(root, chapterId, navigate, onProgressChange) {
   const chapter = getChapterById(chapterId || 1);
@@ -20,11 +41,77 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
     `
   ).join('');
 
+  const examplesList = chapter.examples?.length
+    ? chapter.examples
+    : chapter.example
+      ? [chapter.example]
+      : [];
+
+  const tocItems = [
+    ...chapter.sections.map((sec, idx) => ({
+      id: `note-sec-${idx + 1}`,
+      label: sec.heading,
+      ref: sec.slideRef || ''
+    })),
+    ...(examplesList.length
+      ? [
+          {
+            id: 'note-sec-examples',
+            label: `Ví dụ giải tay chi tiết (${examplesList.length} bài)`,
+            ref: 'Thực hành'
+          }
+        ]
+      : []),
+    ...(chapter.traps?.length
+      ? [
+          {
+            id: 'note-sec-traps',
+            label: `Bẫy hay mất điểm trong đề thi ${chapter.code}`,
+            ref: 'Lưu ý thi'
+          }
+        ]
+      : [])
+  ];
+
+  const tocHtml = `
+    <nav class="chapter-toc no-print" aria-label="Mục lục chương">
+      <div class="chapter-toc-head">
+        <span class="chapter-toc-title">Mục lục chi tiết ${chapter.code}</span>
+        <span class="chapter-toc-meta">${chapter.sections.length} phần · ${examplesList.length} ví dụ giải tay · ${chapter.formulaRows.length} công thức</span>
+      </div>
+      <ol class="chapter-toc-list">
+        ${tocItems
+          .map(
+            (item) => `
+          <li>
+            <button type="button" class="toc-link" data-scroll-target="${item.id}">
+              <span>${escapeHtml(item.label)}</span>
+              ${item.ref ? `<span class="toc-link-ref">${escapeHtml(item.ref)}</span>` : ''}
+            </button>
+          </li>
+        `
+          )
+          .join('')}
+      </ol>
+    </nav>
+  `;
+
   const sectionsHtml = chapter.sections
-    .map((sec) => {
+    .map((sec, idx) => {
+      const paragraphsHtml = sec.paragraphs?.length
+        ? sec.paragraphs.map((p) => `<p class="note-para">${p}</p>`).join('')
+        : '';
+
       const bulletsHtml = sec.bullets?.length
         ? `<ul class="note-list">${sec.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>`
         : '';
+
+      const tablesList = sec.tables?.length
+        ? sec.tables
+        : sec.table
+          ? [sec.table]
+          : [];
+      const tablesHtml = tablesList.map(renderTableBlock).join('');
 
       const formulasHtml = sec.formulas?.length
         ? sec.formulas
@@ -40,24 +127,62 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
             .join('')
         : '';
 
+      const calloutHtml = sec.callout
+        ? `
+          <div class="callout ${sec.callout.tone === 'warn' ? 'callout-warn' : 'callout-info'}">
+            <div class="callout-title">${escapeHtml(sec.callout.title)}</div>
+            <div>${sec.callout.body}</div>
+          </div>
+        `
+        : '';
+
       return `
-        <section class="note-section">
-          <h3>${escapeHtml(sec.heading)}</h3>
+        <section id="note-sec-${idx + 1}" class="note-section">
+          <div class="note-section-head">
+            <h3>${escapeHtml(sec.heading)}</h3>
+            ${sec.slideRef ? `<span class="section-slide-ref">${escapeHtml(sec.slideRef)}</span>` : ''}
+          </div>
+          ${paragraphsHtml}
           ${bulletsHtml}
+          ${tablesHtml}
           ${formulasHtml}
+          ${calloutHtml}
         </section>
       `;
     })
     .join('');
 
+  const examplesHtml = examplesList.length
+    ? `
+      <section id="note-sec-examples" class="note-section">
+        <div class="note-section-head">
+          <h3>Ví dụ giải tay chi tiết theo slide</h3>
+          <span class="section-slide-ref">${examplesList.length} bài tập mẫu</span>
+        </div>
+        ${examplesList
+          .map(
+            (ex) => `
+          <div class="example-box">
+            <div class="example-box-head">${escapeHtml(ex.title)}</div>
+            <div class="example-box-body">${ex.body}</div>
+          </div>
+        `
+          )
+          .join('')}
+      </section>
+    `
+    : '';
+
   const trapsHtml = chapter.traps?.length
     ? `
-      <div class="callout callout-warn">
-        <div class="callout-title">Bẫy hay mất điểm trong đề thi ${chapter.code}</div>
-        <ul class="note-list">
-          ${chapter.traps.map((t) => `<li>${t}</li>`).join('')}
-        </ul>
-      </div>
+      <section id="note-sec-traps" class="note-section">
+        <div class="callout callout-warn">
+          <div class="callout-title">Bẫy hay mất điểm trong đề thi ${chapter.code}</div>
+          <ul class="note-list">
+            ${chapter.traps.map((t) => `<li>${t}</li>`).join('')}
+          </ul>
+        </div>
+      </section>
     `
     : '';
 
@@ -109,14 +234,10 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
     </div>
 
     <article class="panel">
+      ${tocHtml}
       ${diagramsHtml}
       ${sectionsHtml}
-
-      <div class="example-box">
-        <div class="example-box-head">${escapeHtml(chapter.example.title)}</div>
-        <div class="example-box-body">${chapter.example.body}</div>
-      </div>
-
+      ${examplesHtml}
       ${trapsHtml}
     </article>
 
@@ -141,6 +262,16 @@ export function renderNotes(root, chapterId, navigate, onProgressChange) {
   root.querySelectorAll('[data-chapter-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       navigate(`notes/${btn.getAttribute('data-chapter-tab')}`);
+    });
+  });
+
+  root.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-scroll-target');
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 

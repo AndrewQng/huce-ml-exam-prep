@@ -1,7 +1,9 @@
-import { CHAPTERS_1_3 } from './chapters-1-3.js';
-import { CHAPTERS_4_8 } from './chapters-4-8.js';
+import { CH1_2 } from './ch1-2.js?v=20261220c';
+import { CH3_4 } from './ch3-4.js?v=20261220c';
+import { CH5_6 } from './ch5-6.js?v=20261220c';
+import { CH7_8 } from './ch7-8.js?v=20261220c';
 
-export const CHAPTERS = [...CHAPTERS_1_3, ...CHAPTERS_4_8];
+export const CHAPTERS = [...CH1_2, ...CH3_4, ...CH5_6, ...CH7_8];
 
 export function getChapterById(id) {
   return CHAPTERS.find((c) => c.id === Number(id)) || CHAPTERS[0];

@@ -1,4 +1,4 @@
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS } from '../data/chapters.js?v=20261220c';
 import { escapeHtml } from '../utils/math.js';
 
 export function renderFormulas(root, selectedChapter, navigate) {

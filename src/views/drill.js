@@ -1,4 +1,4 @@
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS } from '../data/chapters.js?v=20261220c';
 import { getAllDrillQuestions } from '../data/drill-bank.js';
 import { gradeQuestion } from '../utils/grading.js';
 import { loadProgress, recordDrillAttempt } from '../utils/storage.js';
